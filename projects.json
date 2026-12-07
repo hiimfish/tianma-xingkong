@@ -70,5 +70,14 @@
     "tags": ["papercraft", "three.js", "video"],
     "emoji": "🌅",
     "cover": "cover.jpg"
+  },
+  {
+    "slug": "lagoon-night-market",
+    "title": "潟湖高腳夜市",
+    "description": "架在潟湖上的紙雕高腳夜市，月光下的攤位、燈籠和舢舨會從水面彈起來",
+    "date": "2026-12-08",
+    "tags": ["papercraft", "three.js"],
+    "emoji": "🏮",
+    "cover": "cover.jpg"
   }
 ]
