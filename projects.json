@@ -34,5 +34,14 @@
     "tags": ["papercraft", "three.js", "game"],
     "emoji": "🛰️",
     "cover": "cover.jpg"
+  },
+  {
+    "slug": "forest-shrine-lantern",
+    "title": "紙藝森林神龕・夜燈籠",
+    "description": "夜裡的紙做森林神社，鳥居、石燈籠和燈籠串亮著暖光，螢火蟲在參道上飛，點一下整座森林會摺平再彈起",
+    "date": "2026-12-07",
+    "tags": ["papercraft", "three.js"],
+    "emoji": "⛩️",
+    "cover": "cover.jpg"
   }
 ]
