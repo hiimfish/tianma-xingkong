@@ -61,5 +61,14 @@
     "tags": ["papercraft", "web"],
     "emoji": "🥐",
     "cover": "cover.jpg"
+  },
+  {
+    "slug": "paper-city-waking",
+    "title": "紙城甦醒",
+    "description": "20 秒的紙模型動畫：天亮前的小城隨晨光從地面一路彈起，窗戶亮燈、電車出發，太陽升起後燈又一盞盞熄掉",
+    "date": "2026-12-08",
+    "tags": ["papercraft", "three.js", "video"],
+    "emoji": "🌅",
+    "cover": "cover.jpg"
   }
 ]

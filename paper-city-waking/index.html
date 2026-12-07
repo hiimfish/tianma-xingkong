@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>紙城甦醒｜天馬行空</title>
+  <style>
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background: radial-gradient(ellipse at 50% 0%, #3a3f63 0%, #23263d 55%, #181a2b 100%);
+      color: #f3e9d6;
+      display: grid; place-items: center; padding: 56px 16px 40px; box-sizing: border-box;
+    }
+    .back { position: fixed; top: 16px; left: 16px; font-size: 14px; color: inherit; text-decoration: none; opacity: .7; }
+    .back:hover { opacity: 1; }
+    main { width: min(1100px, 100%); }
+    h1 { font-weight: 600; letter-spacing: .08em; margin: 0 0 6px; font-size: clamp(22px, 3.4vw, 34px); }
+    .sub { margin: 0 0 22px; opacity: .72; font-size: 15px; line-height: 1.6; }
+    .frame {
+      position: relative; border-radius: 10px; overflow: hidden; background: #111;
+      box-shadow: 0 2px 0 #f3e9d622, 0 24px 60px -18px #000c, 0 0 0 6px #ece0c8, 0 0 0 7px #b9a98a;
+    }
+    video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #23263d; }
+    .notes { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 22px; font-size: 14px; opacity: .8; }
+    .notes span::before { content: "◆ "; color: #e0b04a; }
+    .dl { color: #f2c56a; }
+  </style>
+</head>
+<body>
+  <a class="back" href="../">← 天馬行空</a>
+  <main>
+    <h1>紙城甦醒</h1>
+    <p class="sub">一段 20 秒的紙質立體模型動畫：天亮前的藍色小城，隨著第一道晨光從東邊一路彈起，窗戶一格格亮起，電車出發、行人走上街，太陽升起後燈又一盞盞熄掉。</p>
+    <div class="frame">
+      <video src="./city-waking.mp4" poster="./cover.jpg" controls playsinline preload="metadata"></video>
+    </div>
+    <div class="notes">
+      <span>1920×1080・30 fps・20 秒</span>
+      <span>全部用 three.js 即時摺紙算圖，沒有用 AI 生圖</span>
+      <span>紙張翻摺聲＋毛氈鋼琴配樂</span>
+      <a class="dl" href="./city-waking.mp4" download>下載 MP4</a>
+    </div>
+  </main>
+</body>
+</html>
