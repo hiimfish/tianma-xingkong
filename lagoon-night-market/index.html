@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潟湖高腳夜市｜天馬行空</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #16283a; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .ui { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 10; }
+  .hint { font: italic 14px/1.3 Georgia, 'Noto Serif TC', serif; color: #fff4e2; opacity: .9; letter-spacing: .03em; pointer-events: none; text-shadow: 0 1px 3px #5a2a18; }
+  .back { position: fixed; right: 18px; top: 16px; z-index: 10; font: 600 14px/1 'Noto Sans TC', system-ui, sans-serif; color: #3b1f14; background: #f1e4c8; border: 2px solid #3b1f14; border-radius: 6px; padding: 8px 12px; text-decoration: none; box-shadow: 2px 3px 0 rgba(110,45,25,.55); }
+  .title { position: fixed; left: 22px; top: 18px; font: 700 20px/1.25 'Noto Serif TC', Georgia, serif; color: #fff4e2; text-shadow: 0 1px 4px #5a2a18; letter-spacing: .1em; pointer-events: none; }
+  .title small { display: block; font-weight: 400; font-size: 12px; letter-spacing: .2em; opacity: .85; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "papercraft/": "./" } }</script>
+</head>
+<body>
+<a class="back" href="../">← 天馬行空</a>
+<div class="title">潟湖高腳夜市<small>LAGOON NIGHT MARKET · 紙雕立體書</small></div>
+<div class="ui">
+  <div class="hint">點擊畫面：整座夜市摺平／立起 · 拖曳：轉動視角</div>
+</div>
+<script type="module" src="./scene.js"></script>
+</body>
+</html>
