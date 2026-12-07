@@ -1,4 +1,4 @@
-// 東石港・國慶煙火：a 60 s pop-up papercraft memory film. Dongshi harbour (Chiayi) on National Day night: the harbour
+// 東石港・那晚的煙火：a 60 s pop-up papercraft memory film. Dongshi harbour (Chiayi) on National Day night: the harbour
 // rises from the page at dusk, two paper figures sit on the sea wall, paper fireworks bloom over the sea, the giant
 // finale fills the sky-page, and then everything folds away until only the sea and the harbour are left.
 //
@@ -154,25 +154,30 @@ const phoneGlow = (P) => {}; // phones are lit through H.glowing below (the scre
 
 // the couple: one card, both seen from behind on the wall's edge; her head on his shoulder
 const couplePiece = () => {
+  // him in a black short-sleeve tee and black trousers with short hair, her in a white dress with long straight hair
+  const PANTS = '#1c1a20', TEE = '#2a2830', TEE_D = '#211f26', WHITE_D = '#f2ece0', HAIR = '#121016';
   const draw = (g, ink) => {
-    // him (left), her (right): seated, the legs hang over the far side of the wall
-    g.fillStyle = ink('#2f3a52'); D.rect(g, -1.1, 0, 0.95, 0.34, 0.12);                  // his jeans
-    g.fillStyle = ink('#3f5f8a'); D.rect(g, -1.12, 0.22, 0.98, 1.12, 0.2);                // his shirt
-    g.fillStyle = ink('#34507a'); D.rect(g, -1.26, 0.36, 0.2, 0.9, 0.08);                // his far arm
+    g.fillStyle = ink(PANTS); D.rect(g, -1.1, 0, 0.95, 0.4, 0.12);                       // his black trousers
+    g.fillStyle = ink(TEE); D.rect(g, -1.12, 0.34, 0.98, 1.0, 0.2);                       // his white tee
+    g.fillStyle = ink(C.skin); D.rect(g, -1.25, 0.42, 0.17, 0.62, 0.07);                  // his bare forearm
+    g.fillStyle = ink(TEE_D); D.rect(g, -1.28, 0.96, 0.24, 0.34, 0.08);                  // his short sleeve
     g.fillStyle = ink(C.skin); D.rect(g, -0.7, 1.24, 0.18, 0.2); D.ell(g, -0.98, 1.6, 0.06, 0.09); D.ell(g, -0.38, 1.6, 0.06, 0.09);
-    g.fillStyle = ink(C.hair); D.ell(g, -0.66, 1.62, 0.31, 0.34);                        // his short hair
-    g.fillStyle = ink('#efe6d2'); D.rect(g, 0.0, 0, 1.0, 0.36, 0.14);                     // her skirt
-    g.fillStyle = ink('#f2d27a'); D.rect(g, 0.04, 0.2, 0.86, 1.0, 0.2);                   // her soft yellow top
-    g.fillStyle = ink(C.skin); D.rect(g, 0.92, 0.32, 0.14, 0.72, 0.06);                  // her far arm
-    // her hair: long, the head tilted onto his shoulder
-    g.fillStyle = ink(C.hair); D.ell(g, 0.32, 1.42, 0.3, 0.33); D.poly(g, [[0.04, 1.46], [0.62, 1.52], [0.76, 0.58], [0.12, 0.52]]);
-    g.fillStyle = ink('#c8503a'); D.ell(g, 0.48, 1.6, 0.09, 0.06, -0.5); D.ell(g, 0.6, 1.66, 0.08, 0.05, 0.4);   // a red hair bow
-    // his near arm across her back, hand on her far shoulder; their shoulders touch
-    g.fillStyle = ink('#3f5f8a'); D.poly(g, [[-0.32, 1.0], [0.6, 1.08], [0.62, 0.86], [-0.3, 0.78]]);
+    g.fillStyle = ink(HAIR); D.ell(g, -0.66, 1.64, 0.3, 0.32);                           // his short hair, neat at the nape
+    g.fillStyle = ink('#e6dfd0'); D.rect(g, -0.04, 0, 1.08, 0.38, 0.16);                // her white dress, the skirt
+    g.fillStyle = ink(WHITE_D); D.rect(g, 0.04, 0.2, 0.86, 1.0, 0.2);                    // her white dress, the bodice
+    g.fillStyle = ink(C.skin); D.rect(g, 0.92, 0.32, 0.14, 0.72, 0.06);                 // her far arm
+    // her hair: long and straight, a clean straight cut at the waist, the head tilted onto his shoulder
+    g.fillStyle = ink(HAIR); D.poly(g, [[0.14,0.66],[0.1,1.38],[0.09,1.44],[0.099,1.518],[0.126,1.59],[0.169,1.652],[0.225,1.7],[0.29,1.73],[0.36,1.74],[0.43,1.73],[0.495,1.7],[0.551,1.652],[0.594,1.59],[0.621,1.518],[0.63,1.44],[0.62,1.38],[0.58,0.66],[0.36,0.6]]);  // long straight hair as one cut
+    // his near arm across her back, hand on her far shoulder
+    g.fillStyle = ink(C.skin); D.poly(g, [[-0.1, 0.98], [0.6, 1.06], [0.62, 0.88], [-0.08, 0.82]]);
+    g.fillStyle = ink(TEE_D); D.poly(g, [[-0.34, 1.02], [-0.02, 1.04], [0.0, 0.8], [-0.32, 0.76]]);   // short sleeve
     g.fillStyle = ink(C.skin); D.ell(g, 0.68, 0.98, 0.12, 0.1);
-    // printed details: shirt seam, the dots on her top, a stripe on his sleeve
-    g.fillStyle = ink(P2.shade('#3f5f8a', 0.25), 'print'); D.rect(g, -1.12, 0.6, 0.98, 0.05);
-    g.fillStyle = ink('#e8a650', 'print'); for (let i = 0; i < 9; i++) D.ell(g, 0.16 + (i % 3) * 0.28, 0.32 + Math.floor(i / 3) * 0.16, 0.035, 0.035);
+    // printed details: the sheen down her straight hair, his collar and seam, her top's hem
+    g.fillStyle = ink('#2a2630', 'print'); D.rect(g, 0.29, 0.6, 0.03, 0.8);
+    g.fillStyle = ink('#45424e', 'print'); D.rect(g, -1.1, 0.38, 0.94, 0.04); D.rect(g, -0.8, 1.26, 0.38, 0.05);
+    g.fillStyle = ink('#3a3742', 'print'); D.rect(g, -0.64, 0.02, 0.03, 0.3);
+    g.fillStyle = ink('#c8c0b0', 'print'); D.rect(g, 0.0, 0.24, 0.94, 0.04); for (let k = 0; k < 4; k++) D.rect(g, 0.08 + k * 0.26, 0.02, 0.03, 0.2);
+    g.fillStyle = ink('#3a3542', 'print'); D.ell(g, -0.7, 1.75, 0.18, 0.05);
   };
   return P2.drawnPiece(draw, { w: 2.8, h: 2.1, name: 'couple' });
 };
@@ -452,7 +457,7 @@ function buildWorld() {
 
   // the harbour land: lamps, title banner, carts, scooters, people, shells, baskets, casuarinas, temple, shophouses
   for (let x = -140; x <= 140; x += 14) { popup(lampPts, lampPaint, { x, z: wallZ(x) + 5.2, yaw: 0 }); H.lamp(x + 0.8, 4.9, wallZ(x) + 5.6, 1.0, 12); }
-  const ban = popup(...bannerPiece('東石港・國慶煙火', 11), { x: -16, z: wallZ(-16) + 7.5, yaw: 0.05 }); H.glowing(ban.group);
+  const ban = popup(...bannerPiece('東石港・那晚的煙火', 11), { x: -16, z: wallZ(-16) + 7.5, yaw: 0.05 }); H.glowing(ban.group);
   const carts = [['蚵嗲', C.red, -22], ['烤香腸', C.teal, 26], ['剉冰', C.blue, 40], ['蚵仔煎', C.gold, -48], ['烤玉米', C.red, 52]];
   for (const [n, c, x] of carts) { const h = popup(...cartPiece(n, c), { x, z: wallZ(x) + 12.5, yaw: (x % 2) * 0.05 }); H.glowing(h.group); H.lamp(x, 3.2, wallZ(x) + 13.5, 0.7, 9); }
   rnd = P2.rng(77);
@@ -838,13 +843,13 @@ function scoreNotes() {
   return notes;
 }
 const SCORE = { bpm: 72, bars: [], notes: scoreNotes(), bells: [{ t: 40.0, midi: 74, vel: 0.12, dur: 3.2 }, { t: 43.4, midi: 78, vel: 0.08, dur: 3 }],
-  flourishes: [{ t: 0.5, notes: [62, 66, 69, 74], step: 0.11, vel: 0.1 }], gain: 0.58, wet: 0.36, reverbDuration: 3.2, fadeIn: 0.2, fadeOut: 2.5, startOffset: 0 };
+  flourishes: [{ t: 0.5, notes: [62, 66, 69, 74], step: 0.11, vel: 0.1 }], gain: 0.37, wet: 0.36, reverbDuration: 3.2, fadeIn: 0.2, fadeOut: 2.5, startOffset: 0 };
 // booms: a low round thump (distance: the sound arrives a little after the flash), a hiss on launch, crackle for willows
 function addBooms(buf, sr) {
   const L = buf.getChannelData(0), Rr = buf.getChannelData(1), N = L.length;
   let seed = 12345; const noise = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return ((seed >>> 0) / 4294967296) * 2 - 1; };
   for (const b of SHOW) {
-    const big = b.kind === 'giant' ? 1.9 : b.kind === 'small' ? 0.35 : 0.75 + b.r * 0.3;
+    const big = 0.18 * (b.kind === 'giant' ? 1.7 : b.kind === 'small' ? 0.35 : 0.75 + b.r * 0.3);
     const pan = Math.max(-0.8, Math.min(0.8, b.x / 60)), gl = Math.cos((pan + 1) * Math.PI / 4), gr = Math.sin((pan + 1) * Math.PI / 4);
     // launch: a soft thud and a short rising hiss
     const tl = b.t - b.rise;
@@ -853,19 +858,17 @@ function addBooms(buf, sr) {
     // the boom, 0.12 s after the flash
     { const n0 = Math.round((b.t + 0.12) * sr), n = Math.round(2.6 * sr); let lp = 0, lp2 = 0;
       for (let i = 0; i < n && n0 + i < N; i++) { const s = i / sr; const f = 52 + 30 * Math.exp(-s * 6); const body = Math.sin(2 * Math.PI * f * s + Math.sin(s * 9) * 0.3) * Math.exp(-s * 2.6) * 0.42;
-        lp += (noise() - lp) * 0.035; lp2 += (lp - lp2) * 0.2; const rumble = lp2 * Math.exp(-s * 1.6) * 3.2;
+        lp += (noise() - lp) * 0.035; lp2 += (lp - lp2) * 0.2; const rumble = lp2 * Math.exp(-s * 4) * 1.2;
         const att = Math.min(1, s / 0.006); const v = (body + rumble) * att * big; L[n0 + i] += v * gl; Rr[n0 + i] += v * gr; } }
     // crackle: willows and the giants
-    if (b.kind === 'willow' || b.kind === 'giant' || b.kind === 'small') {
+    if (false) {   // crackle removed: it read as electronic static
       const n0 = Math.round((b.t + 0.6) * sr), dur = b.kind === 'giant' ? 2.8 : 1.6, R = P2.rng(Math.round(b.t * 100));
       const count = Math.round(dur * (b.kind === 'giant' ? 90 : 40));
       for (let c = 0; c < count; c++) { const at = n0 + Math.round(R() * dur * sr), amp = 0.05 * (0.4 + R()) * Math.min(1.2, big); const p2 = R() * 1.6 - 0.8, cl = Math.cos((p2 + 1) * Math.PI / 4), cr = Math.sin((p2 + 1) * Math.PI / 4); let lp = 0;
         for (let i = 0; i < 240 && at + i < N; i++) { lp += (noise() - lp) * 0.5; const v = lp * amp * Math.exp(-i / 40); L[at + i] += v * cl; Rr[at + i] += v * cr; } }
     }
   }
-  // the sea: a quiet wash under the whole film
-  let lp = 0, lp2 = 0;
-  for (let i = 0; i < N; i++) { lp += (noise() - lp) * 0.02; lp2 += (lp - lp2) * 0.05; const sw = 0.6 + 0.4 * Math.sin(i / sr * 0.7) * Math.sin(i / sr * 0.23 + 1); const v = lp2 * 0.55 * sw; L[i] += v; Rr[i] += v * 0.9; }
+  // (no constant sea wash: it read as a low rumble)
 }
 H.setMusicRenderer(async (sec, sr, from) => {
   const full = await renderScoreOffline(SCORE, from + sec, { sampleRate: sr, from: 0 });
