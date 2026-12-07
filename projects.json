@@ -43,5 +43,14 @@
     "tags": ["papercraft", "three.js"],
     "emoji": "⛩️",
     "cover": "cover.jpg"
+  },
+  {
+    "slug": "paper-lighthouse-dawn",
+    "title": "紙燈塔小鎮・黎明",
+    "description": "8 秒直式紙模型影片：海邊的燈塔小鎮從紙上立起，在藍色黎明轉成金色晨光時醒來",
+    "date": "2026-12-07",
+    "tags": ["papercraft", "three.js", "video"],
+    "emoji": "🗼",
+    "cover": "cover.jpg"
   }
 ]
