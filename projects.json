@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "slug": "mars-papercraft",
+    "title": "紙模型火星基地",
+    "description": "紙質模型做的火星穹頂，按一下按鈕，探測車就從車庫彈出來",
+    "date": "2026-12-07",
+    "tags": ["papercraft", "three.js"],
+    "emoji": "🪐",
+    "cover": "cover.jpg"
+  }
+]
