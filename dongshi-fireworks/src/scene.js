@@ -33,6 +33,8 @@ import { checkContinuity } from 'papercraft/lib/paper-motion.js';
 import { renderScoreOffline } from 'papercraft/lib/paper-music.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { createHarness, MOODS } from './harness.js';
+import { expandShow, createSparks } from './fw-sparks.js';
+const FWMODE = new URLSearchParams(location.search).get('fw') || 'sparks';
 
 // ---- 1. palette, moods, harness --------------------------------------------------------------------------------------
 const C = {
@@ -599,11 +601,47 @@ const SHOW = [];
   add(43.4, 6, 22, 'giant', [FW.white, FW.gold, FW.jade], 0.85, -62);
   for (let i = 0; i < 14; i++) add(44.2 + i * 0.16, (R() - 0.5) * 80, 10 + R() * 22, 'small', [pick2(R, [FW.white, FW.gold, FW.rose])], 0.5, -56 - R() * 6);
 }
+// the paper-star show (FWMODE 'sparks'): real shell types and a real programme: an opening shell with a pistil,
+// mirrored pairs on the beat, a low fan of peonies racing along the barges (star mine), senrin and rings, then the
+// shakudama giant with a double pistil and a hanging gold kamuro curtain, glitter crackling as it falls.
+const SHOW_A = [];
+{
+  const R = P2.rng(7);
+  const B = 60 / 72;   // a beat
+  const RD = { kiku: 12, botan: 10, kamuro: 13, ring: 10, palm: 12, glitter: 8, senrin: 12 };
+  const A = (t, x, y, type, cols, o = {}) => SHOW_A.push({ t, x, y, z: -60, type, R: RD[type], cols, rise: 1.0 + y / 50, ...o });
+  A(18.0, 0, 20, 'kiku', [FW.gold, FW.white], { pistil: FW.rose, n: 120 });
+  A(18.0 + 3 * B, -22, 16, 'botan', [FW.jade]); A(18.0 + 3 * B, 22, 16, 'botan', [FW.jade]);
+  A(18.0 + 5 * B, -12, 22, 'kiku', [FW.violet, FW.white]); A(18.0 + 5 * B, 12, 22, 'kiku', [FW.violet, FW.white]);
+  A(18.0 + 7 * B, 0, 24, 'kamuro', [FW.gold]);
+  A(18.0 + 8.5 * B, -30, 18, 'ring', [FW.rose, FW.gold], { tilt: 0.9, yaw: 0.4 }); A(18.0 + 9 * B, 30, 18, 'ring', [FW.blue, FW.white], { tilt: 0.9, yaw: -0.4 });
+  A(18.0 + 10 * B, 0, 19, 'senrin', [FW.gold, FW.rose, FW.jade], { R: 12 });
+  // star mine: a fan of small peonies racing along the barges, out and back
+  let t = 27.0;
+  for (let i = 0; i < 9; i++) A(t + i * 0.18, -46 + i * 11.5, 9 + (i % 2) * 2, 'botan', [[FW.red, FW.gold, FW.white][i % 3]], { R: 6, n: 60 });
+  for (let i = 0; i < 9; i++) A(t + 2.2 + i * 0.18, 46 - i * 11.5, 11 + (i % 2) * 2, 'botan', [[FW.jade, FW.blue, FW.violet][i % 3]], { R: 6, n: 60 });
+  A(29.6, -20, 24, 'kiku', [FW.rose, FW.gold], { pistil: FW.white }); A(30.0, 20, 24, 'kiku', [FW.jade, FW.gold], { pistil: FW.white });
+  A(31.0, 0, 26, 'palm', [FW.gold], { R: 14 });
+  A(31.8, -34, 20, 'senrin', [FW.white, FW.rose], { R: 11 }); A(32.2, 34, 20, 'senrin', [FW.white, FW.jade], { R: 11 });
+  t = 33.0;
+  while (t < 36.6) { const k = R(); const type = k < 0.35 ? 'kiku' : k < 0.6 ? 'botan' : k < 0.75 ? 'glitter' : k < 0.88 ? 'ring' : 'kamuro';
+    const pal = [[FW.gold, FW.white], [FW.rose, FW.gold], [FW.jade, FW.white], [FW.violet, FW.rose], [FW.red, FW.gold], [FW.blue, FW.jade]][Math.floor(R() * 6)];
+    A(t, (R() - 0.5) * 90, 14 + R() * 14, type, pal, { R: 8 + R() * 6, z: -58 - R() * 10, tilt: 0.6 + R() * 0.6, yaw: (R() - 0.5), pistil: type === 'kiku' && R() < 0.5 ? FW.white : undefined }); t += 0.3 + R() * 0.25; }
+  // the finale: the giant (shakudama) with a double pistil, its colour changing gold to rose
+  A(40.0, 0, 30, 'kiku', [FW.gold, FW.rose], { R: 34, n: 300, pistil: FW.white, pistil2: FW.jade, z: -66, rise: 1.9 });
+  A(40.35, -38, 20, 'kamuro', [FW.gold], { R: 16 }); A(40.35, 38, 20, 'kamuro', [FW.gold], { R: 16 });
+  for (let i = 0; i < 7; i++) A(41.4 + Math.abs(i - 3) * 0.2, -48 + i * 16, 26, 'kamuro', [FW.gold], { R: 13, n: 90 });   // the gold curtain, from the middle out
+  A(43.6, 4, 28, 'kamuro', [FW.gold], { R: 30, n: 240, z: -64, rise: 1.7 });
+  for (let i = 0; i < 10; i++) A(44.3 + i * 0.17, (R() - 0.5) * 84, 12 + R() * 22, 'glitter', [FW.white], { R: 7 + R() * 4 });
+}
+const STARS_A = expandShow(SHOW_A);
+const OLD = FWMODE === 'petals';
+if (!OLD) { SHOW.length = 0; for (const b of SHOW_A) SHOW.push({ t: b.t, x: b.x, y: b.y, z: b.z, rise: b.rise, cols: b.cols, r: b.R / 9, kind: b.R > 25 ? 'giant' : (b.type === 'kamuro' || b.type === 'glitter' || b.type === 'senrin') ? 'willow' : b.R < 7 ? 'small' : 'peony' }); }
 function pick2(R, a) { return a[Math.floor(R() * a.length)]; }
 const LIFE_T = 5.6;   // seconds a rig stays busy after its burst
 // rig pools, assigned statically (first free rig of the kind), so any time t can be posed directly
 const RIGS = { giant: [], other: {} };
-for (const b of SHOW) {
+for (const b of (OLD ? SHOW : [])) {
   const poolKey = b.kind;
   RIGS.other[poolKey] = RIGS.other[poolKey] || [];
   const pool = RIGS.other[poolKey];
@@ -623,7 +661,7 @@ const sparkMat = (col) => { if (!SPARK_MATS[col]) { const ms = sparkBase.materia
 const SPARKS = [];
 {
   const R = P2.rng(99);
-  for (const b of SHOW) {
+  for (const b of (OLD ? SHOW : [])) {
     const n = b.kind === 'giant' ? 26 : b.kind === 'small' ? 3 : 8;
     for (let k = 0; k < n; k++) {
       const a = R() * Math.PI * 2, rr = (0.5 + R() * 0.5) * PETAL_LEN * b.r * (b.kind === 'giant' ? 3.4 : 1);
@@ -647,7 +685,18 @@ function fallTime(sp) { // y(s) = y + vy s - 0.6 s^2 hits 0.1
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const bloom = (s) => (s <= 0 ? 0 : 1 - Math.exp(-s * 6.5) * Math.cos(s * 10.5));   // rises fast, ~12 % overshoot, settles by ~0.9 s
 const _col = new THREE.Color(), WHITE = new THREE.Color('#ffffff');
+const SPK = OLD ? null : createSparks(H.scene, { look: new URLSearchParams(location.search).get('look') || 'glow' });
+const REFLS = OLD ? [] : Array.from({ length: 10 }, () => { const m = new THREE.Mesh(REFL_GEO, REFL_MAT.clone()); m.rotation.x = -Math.PI / 2; m.visible = false; H.scene.add(m); return m; });
+function poseA(t) {
+  SPK.pose(STARS_A, SHOW_A, t, H.camera);
+  const load = [];
+  for (const b of SHOW_A) { const s = t - b.t; if (s < 0 || s > 3.5) continue; const g = (s < 0.05 ? s / 0.05 : Math.exp(-(s - 0.05) / (b.type === 'kamuro' ? 1.6 : 0.9))) * (b.R / 12) ** 1.2; load.push([g, b]); }
+  load.sort((a, b) => b[0] - a[0]);
+  FLASH.forEach((L, i) => { const e = load[i]; if (!e || e[0] < 0.01) { L.intensity = 0; return; } L.color.set(e[1].cols[0]); L.position.set(e[1].x, e[1].y, e[1].z + 6); L.intensity = e[0] * 30; });
+  REFLS.forEach((m, i) => { const e = load[i]; m.visible = !!e && e[0] > 0.03; if (!m.visible) return; const b = e[1]; m.position.set(b.x, 0.06, b.z + 16 + b.R * 0.5); m.scale.set(0.5 * b.R, 30 + b.R, 1); _col.set(b.cols[0]).multiplyScalar(Math.min(1, e[0] * 0.25)); m.material.color.copy(_col); });
+}
 function poseFireworks(t) {
+  if (!OLD) { poseA(t); return; }
   const lightLoad = [];
   for (const pool of Object.values(RIGS.other)) for (const rig of pool) {
     // the rig's current show: the latest whose launch has started
