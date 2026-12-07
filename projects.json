@@ -16,5 +16,14 @@
     "tags": ["papercraft", "three.js", "game"],
     "emoji": "🎣",
     "cover": "cover.jpg"
+  },
+  {
+    "slug": "paper-harbor-town",
+    "title": "紙港口小鎮",
+    "description": "用 three.js 做的紙模型港口小鎮，燈塔、碼頭和一排排房子從平鋪的紙面依序立起來",
+    "date": "2026-12-07",
+    "tags": ["papercraft", "three.js"],
+    "emoji": "⚓",
+    "cover": "cover.jpg"
   }
 ]
