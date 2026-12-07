@@ -52,5 +52,14 @@
     "tags": ["papercraft", "three.js", "video"],
     "emoji": "🗼",
     "cover": "cover.jpg"
+  },
+  {
+    "slug": "chestnut-oven-bakery",
+    "title": "栗子窯・立體故事書烘焙店",
+    "description": "烘焙店首頁做成一本紙立體故事書，翻頁時小店、麵包和磚窯會從書頁彈起來，還能看菜單、填預訂單",
+    "date": "2026-12-08",
+    "tags": ["papercraft", "web"],
+    "emoji": "🥐",
+    "cover": "cover.jpg"
   }
 ]

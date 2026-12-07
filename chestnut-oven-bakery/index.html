@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>栗子窯・立體故事書烘焙店｜天馬行空</title>
+<meta name="claude:search" content="A bakery homepage built like an open pop-up storybook. Paper cut-outs of a cottage bakery, trees, breads, a brick oven and a town map fold up from the right page while the left page holds the text; arrows or ribbon tabs turn the page. Visitors can browse the menu, read the story and fill a demo order slip.">
+<link rel="icon" href="data:,">
+<!--
+PAPER SPEC
+BRIEF    a bakery homepage that feels like a pop-up storybook. Fictional shop "栗子窯 Chestnut Oven", autumn morning,
+         warm, cosy, calm. Must: real readable DOM text, navigation, a way to order. Must not: glossy UI, white, black.
+SUBJECT  an open pop-up book on a walnut desk; each spread is a chapter of the homepage: the shop, today's bread,
+         the oven story (a hedgehog baker), the way there (a printed map). Text is printed on the left page, the
+         pop-up rises from the right page and folds flat when the page turns.
+STOCK    cream cardstock pages, coloured card for pieces, faint fibre; cloth-bound cover board.
+PALETTE  page #efe2c6 | page shade #e2cfa9 | ink #4a2e22 | lead chestnut/crust #b06a3a #8a4b2a | butter #e2b46a
+         | accent berry #b4463a | cool note teal #5e8c88 | sage #8f9b62 | lamp #ffc45a | shadow #6b3c22 | desk #2a1c15
+LIGHT    warm key from upper left, front fill; shadows fall right and back in warm brown, crisp at the base.
+LENS     book tilted 36 deg (camera ~54 deg above the page), perspective 2600px, no blur (UI page).
+GROUND   the printed page: cobble lane, grass patches, floor tiles, flagstones, a street map.
+MOTION   hinge only: rise 1 s paper spring nearest first, 60 ms stagger; fold .7 s reverse; page leaf turns .9 s.
+LIFE     chimney smoke, falling chestnut leaves, a bird crossing, steam over bread, oven embers, a tram.
+TYPES    cards, layered cards, crossed trees, a box-fold shop with gabled roof, fans (wheat), printed page.
+SOUND    none.
+-->
+<style>
+:root{
+  --ink:#4a2e22; --page:#efe2c6; --core:#fbf3e2; --accent:#a8402f; --berry:#b4463a; --teal:#5e8c88; --desk:#2a1c15;
+  --edge:#d6bf95;
+  --cut: inset 1px 1px 0 rgb(251 243 226 / .75), 0 0 0 1px rgb(74 46 34 / .8), 1px 1px 0 1px rgb(74 46 34 / .8);
+  --contact: 2px 3px 2px rgb(74 40 24 / .45);
+  --cast: 8px 12px 20px rgb(74 40 24 / .28);
+  --serif: "Noto Serif TC","Source Han Serif TC","Songti TC","PMingLiU",Georgia,"Times New Roman",serif;
+  --paper-up: linear(0, 0.024, 0.087, 0.18, 0.297, 0.431, 0.574, 0.72, 0.861, 0.993, 1.091, 1.124, 1.095, 1.032, 0.971,
+    0.936, 0.936, 0.964, 1.003, 1.033, 1.043, 1.032, 1.009, 0.986, 0.974, 0.975, 0.987, 1.002, 1.013, 1.016, 1.011,
+    1.003, 0.995, 0.992, 0.993, 0.996, 1, 1.002, 1.003, 1.002, 1);
+  --paper-down: linear(0, -0.02, -0.017, 0.003, 0.031, 0.065, 0.105, 0.15, 0.199, 0.251, 0.306, 0.362, 0.419, 0.477,
+    0.536, 0.594, 0.652, 0.708, 0.764, 0.818, 0.871, 0.922, 0.971, 0.997, 0.989, 0.986, 0.987, 0.991, 0.998, 1, 1, 1, 1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse 80% 70% at 50% 45%, #4a3224 0%, #2f2018 55%, #1e140f 100%) fixed, var(--desk);
+  color:var(--ink);font:17px/1.6 var(--serif);overflow-x:hidden}
+.back{position:fixed;left:16px;top:14px;z-index:30;font:600 14px/1 var(--serif);letter-spacing:.06em;color:var(--ink);
+  background:var(--paper,none),#efe2c6;padding:9px 13px;border-radius:3px 5px 4px 6px;text-decoration:none;
+  box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact),var(--cast);transition:transform .08s}
+.back:hover{transform:translateY(-1px)} .back:active{transform:translate(1px,2px)}
+.back:focus-visible,.tab:focus-visible,.btn:focus-visible,.arrow:focus-visible,.menu li:focus-visible{outline:2px dashed #f3dfb8;outline-offset:3px}
+
+/* ribbon bookmarks */
+.tabs{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:25;display:flex;gap:8px}
+.tab{font:600 13px/1 var(--serif);letter-spacing:.14em;color:var(--core);border:0;cursor:pointer;padding:12px 14px 20px;
+  background:var(--c,#8a4b2a);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%);
+  filter:drop-shadow(2px 3px 1.5px rgb(20 10 5 / .45));transform:translateY(-6px);transition:transform .25s var(--paper-up)}
+.tab:hover{transform:translateY(-2px)} .tab[aria-current="true"]{transform:translateY(2px)}
+
+.viewport{position:relative;height:100vh;height:100dvh;perspective:2600px;perspective-origin:50% 38%;overflow:hidden}
+.book{position:absolute;left:50%;top:50%;width:1240px;height:800px;margin:-400px 0 0 -620px;transform-style:preserve-3d;
+  transform:translateY(var(--ty,0px)) scale(var(--s,1)) rotateX(36deg) translateX(var(--tx,0px))}
+.cover{position:absolute;inset:-16px -22px -20px;transform:translateZ(-16px);border-radius:8px;
+  background:var(--paper,none),linear-gradient(90deg,#6d2f24,#8a3c2d 30%,#7c3427 49.5%,#4c1f18 50%,#7c3427 50.5%,#8a3c2d 70%,#6d2f24);
+  box-shadow:0 0 0 2px #3c1812, 20px 30px 60px rgb(10 5 2 / .55)}
+.block{position:absolute;inset:-6px -8px -8px;transform:translateZ(-8px);background:#e6d3ac;border-radius:3px;
+  box-shadow:0 0 0 1px rgb(74 46 34 / .5)}
+.edgefront{position:absolute;left:-8px;right:-8px;top:100%;height:15px;transform-origin:50% 0;transform:translateY(8px) rotateX(-90deg);
+  background:repeating-linear-gradient(180deg,#efe2c6 0 1.6px,#cdb68c 1.6px 2.6px);box-shadow:0 0 0 1px rgb(74 46 34 / .55)}
+.page{position:absolute;top:0;width:620px;height:800px;transform-style:preserve-3d}
+.page.left{left:0}.page.right{left:620px}
+.face{position:absolute;inset:0;transform-style:preserve-3d;
+  background:var(--paper,none),var(--page)}
+.face.l{background:linear-gradient(90deg,rgb(120 80 40 / 0) 70%,rgb(120 80 40 / .10) 92%,rgb(90 55 30 / .28)),var(--paper,none),var(--page)}
+.face.r{background:linear-gradient(90deg,rgb(90 55 30 / .28),rgb(120 80 40 / .10) 8%,rgb(120 80 40 / 0) 30%),var(--paper,none),var(--page)}
+.face .print{position:absolute;left:0;top:0}
+.scene{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.pop.click .card{pointer-events:auto}
+.folio{position:absolute;bottom:18px;font:italic 14px/1 var(--serif);opacity:.7}
+.face.l .folio{left:36px}.face.r .folio{right:36px}
+
+.leaf{position:absolute;top:0;left:620px;width:620px;height:800px;transform-style:preserve-3d;transform-origin:0 50%;
+  transform:translateZ(14px) rotateY(var(--r,0deg))}
+.leaf>.face{backface-visibility:hidden;transform-style:flat}
+.leaf>.face.back{transform:rotateY(180deg)}
+
+/* pop-up pieces */
+.pop{position:absolute;width:0;height:0;transform-style:preserve-3d;transform:translateZ(var(--z,1px))}
+.pop .card{position:absolute;transform-origin:50% 100%;transform-style:preserve-3d;
+  transform:rotateX(0deg);transition:transform .7s var(--paper-down) var(--dd,0s)}
+.pop.up .card{transform:rotateX(calc(-90deg + var(--lean,0deg)));transition:transform 1s var(--paper-up) var(--d,0s)}
+.pop .sh{position:absolute;transform-origin:50% 100%;transform:translateZ(-.5px) skewX(-40deg) scaleY(.05);opacity:0;
+  transition:transform .6s ease-in var(--dd,0s),opacity .5s ease-in var(--dd,0s);pointer-events:none}
+.pop.up .sh{transform:translateZ(-.5px) skewX(-40deg) scaleY(.5);opacity:.42;transition:transform .9s ease-out var(--d,0s),opacity .9s ease-out var(--d,0s)}
+.art{position:absolute;display:block;overflow:visible}
+.plane{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.xa,.xb{transform-origin:50% 50%;transition:transform .7s var(--paper-down) var(--dd,0s)}
+.xa{transform:translateZ(.3px)}
+.pop.up .xa{transform:rotateY(-38deg);transition:transform 1.1s var(--paper-up) calc(var(--d,0s) + .12s)}
+.pop.up .xb{transform:rotateY(52deg);transition:transform 1.1s var(--paper-up) calc(var(--d,0s) + .12s)}
+.pop.click .card{cursor:pointer}
+.pop.hop .card{animation:hop .9s linear}
+@keyframes hop{0%{transform:rotateX(-90deg)}18%{transform:rotateX(-72deg)}40%{transform:rotateX(-96deg)}60%{transform:rotateX(-87deg)}80%{transform:rotateX(-91deg)}100%{transform:rotateX(-90deg)}}
+
+/* life */
+.puff,.fall,.bird,.steam,.ember,.flick{will-change:transform,opacity}
+.puff{position:absolute;animation:puff 6s linear infinite}
+@keyframes puff{0%{transform:translate(0,0) rotate(0) scale(.35)}15%{transform:translate(4px,-30px) rotate(10deg) scale(.7)}
+  100%{transform:translate(34px,-190px) rotate(50deg) scale(0)}}
+.fall{position:absolute;top:0;animation:fall 11s linear infinite}
+.fall>svg{animation:flutter 1.8s ease-in-out infinite alternate}
+@keyframes fall{0%{transform:translate(0,-40px)}25%{transform:translate(50px,25vh)}50%{transform:translate(-10px,50vh)}75%{transform:translate(60px,75vh)}100%{transform:translate(10px,105vh)}}
+#sky{position:absolute;inset:0;pointer-events:none;z-index:5}
+@keyframes flutter{from{transform:rotate(-35deg) scaleX(1)}to{transform:rotate(40deg) scaleX(.45)}}
+.bird{position:absolute;animation:fly 16s linear infinite}
+@keyframes fly{0%{transform:translate(-80px,40px)}100%{transform:translate(720px,-10px)}}
+.wing{transform-origin:50% 100%;animation:flap .42s ease-in-out infinite alternate}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(-.6)}}
+.steam{position:absolute;animation:steam 4.5s ease-in infinite}
+@keyframes steam{0%{transform:translate(0,0) scale(.4,.4)}20%{transform:translate(-3px,-14px) scale(.9,.9)}100%{transform:translate(8px,-80px) scale(0,.6)}}
+.ember{position:absolute;animation:ember 2.6s ease-out infinite}
+@keyframes ember{0%{transform:translate(0,0) rotate(0) scale(1)}100%{transform:translate(var(--ex,10px),-120px) rotate(200deg) scale(0)}}
+.flick{animation:flick 1.3s ease-in-out infinite alternate}
+@keyframes flick{0%{opacity:.75}30%{opacity:1}55%{opacity:.82}100%{opacity:.95}}
+.tram{animation:tram 14s ease-in-out infinite alternate}
+@keyframes tram{from{translate:-210px 0}to{translate:40px 0}}
+
+/* printed text on the left page */
+.copy{position:absolute;left:58px;right:52px;top:52px;color:var(--ink)}
+.kicker{font:600 12px/1.2 var(--serif);letter-spacing:.24em;text-transform:uppercase;opacity:.78}
+.copy h1,.copy h2{font-weight:700;letter-spacing:.08em;margin:.25em 0 .2em;line-height:1.15}
+.copy h1{font-size:58px}.copy h2{font-size:44px}
+.copy p{margin:.55em 0;font-size:20px;color:rgb(74 46 34 / .92)}
+.rule{height:10px;margin:14px 0 10px;background:
+  radial-gradient(circle at 50% 50%,var(--berry) 0 4px,transparent 4.5px) center/14px 10px no-repeat,
+  linear-gradient(var(--ink),var(--ink)) left 50%/calc(50% - 16px) 1.4px no-repeat,
+  linear-gradient(var(--ink),var(--ink)) right 50%/calc(50% - 16px) 1.4px no-repeat;opacity:.7}
+.drop::first-letter{float:left;font-size:64px;line-height:.9;padding:6px 8px 0 0;color:var(--berry);font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px}
+.btn{font:600 15px/1 var(--serif);letter-spacing:.12em;color:var(--ink);background:var(--paper,none),#f2e6cc;border:0;
+  border-radius:3px 4px 3px 5px;padding:.85em 1.2em;cursor:pointer;
+  box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact),var(--cast);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translate(1px,2px);box-shadow:var(--cut),0 0 0 var(--edge),1px 1px 1px rgb(74 40 24 / .45)}
+.copy .btn:hover,.copy .btn:active{transform:none} /* inside the tilted book a moving button loses its click */
+.copy .btn:hover,.copy .btn:active{transform:none} /* inside the tilted book a moving button loses its click */
+.btn.primary{background:var(--paper,none),var(--accent);color:var(--core)}
+.note{font-size:15px!important;font-style:italic;opacity:.85}
+.menu{list-style:none;padding:0;margin:10px 0 0}
+.menu li{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding:7px 10px 8px;margin:0 -10px;border-radius:3px;cursor:pointer;
+  transition:background .3s}
+.menu li b{font-size:20px;letter-spacing:.06em}
+.menu li i{font-style:italic;font-size:18px;align-self:center}
+.menu li span{grid-column:1/3;font-size:15px;opacity:.85;line-height:1.4}
+.menu li:hover,.menu li.lit{background:rgb(224 176 106 / .35)}
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px;text-align:center;font-size:14px;line-height:1.35}
+.vals svg{display:block;margin:0 auto 6px}
+.hours{width:100%;border-collapse:collapse;font-size:18px;margin:8px 0 6px}
+.hours td{padding:6px 2px;border-bottom:1px dashed rgb(74 46 34 / .4)}
+.hours td:last-child{text-align:right;font-style:italic}
+.sign{font-style:italic;text-align:right;margin-top:8px!important}
+
+.arrow{position:fixed;top:50%;z-index:20;width:46px;height:84px;margin-top:-42px;border:0;cursor:pointer;color:var(--core);
+  font:700 26px/1 var(--serif);background:var(--paper,none),#8a4b2a;box-shadow:var(--cut),var(--contact),var(--cast);transition:transform .1s}
+.arrow.prev{left:14px;border-radius:4px 10px 10px 4px}.arrow.next{right:14px;border-radius:10px 4px 4px 10px}
+.arrow:hover{transform:translateY(-1px)}.arrow:disabled{opacity:.35;cursor:default;box-shadow:none}
+.hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:20;font:italic 14px/1.3 var(--serif);
+  letter-spacing:.06em;color:rgb(255 238 210 / .78);text-shadow:0 1px 3px #1a0f0a;pointer-events:none;white-space:nowrap;transition:opacity 1.4s}
+.hint.gone{opacity:0}
+#mcopy{display:none}
+
+/* booking sheet */
+.veil{position:fixed;inset:0;z-index:40;background:rgb(24 14 9 / .45);display:none}
+.veil.open{display:block}
+.sheet{position:fixed;z-index:41;left:50%;top:50%;width:min(520px,92vw);max-height:88dvh;overflow:auto;padding:34px 36px 28px;
+  transform:translate(-50%,-50%);background:var(--paper,none),#f2e6cc;border-radius:3px 5px 4px 6px;display:none;
+  box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact),14px 20px 40px rgb(20 10 5 / .5)}
+.sheet.open{display:block;animation:sheet-in .7s cubic-bezier(.65,0,.35,1) both}
+@keyframes sheet-in{from{transform:translate(-50%,60vh) rotate(-4deg)}to{transform:translate(-50%,-50%)}}
+.sheet::before{content:'';position:absolute;inset:10px;border:1.4px solid rgb(74 46 34 / .55);pointer-events:none;border-radius:2px}
+.sheet h3{margin:0 0 4px;font-size:30px;letter-spacing:.08em}
+.sheet label{display:block;margin:12px 0 4px;font-weight:600;letter-spacing:.1em;font-size:14px}
+.sheet input[type=text],.sheet select{width:100%;font:17px var(--serif);color:var(--ink);background:#f8eed9;border:0;padding:9px 10px;
+  box-shadow:inset 1px 2px 3px rgb(74 40 24 / .3),0 0 0 1px rgb(74 46 34 / .55);border-radius:2px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:16px}
+.checks label{font-weight:400;letter-spacing:0;margin:2px 0;font-size:16px}
+.checks input{accent-color:#a8402f}
+.sheet .close{position:absolute;right:16px;top:14px;background:none;border:0;font:700 22px/1 var(--serif);color:var(--ink);cursor:pointer}
+.done{display:none;font-size:18px;text-align:center;padding:10px 0}
+.sheet.sent form{display:none}.sheet.sent .done{display:block}
+
+@media (max-width:760px), (max-aspect-ratio:1/1){
+  .viewport{height:62vh;height:62svh}
+  #mcopy{display:block;position:relative;margin:4px 12px 80px;padding:28px 24px 26px;background:var(--paper,none),var(--page);
+    border-radius:3px 5px 4px 6px;box-shadow:var(--cut),1px 2px 0 var(--edge),var(--contact),var(--cast)}
+  #mcopy .copy{position:static}
+  #mcopy .copy h1{font-size:40px}#mcopy .copy h2{font-size:34px}
+  .tabs{gap:3px;left:auto;right:6px;transform:none}.tab{font-size:11.5px;padding:10px 6px 18px;letter-spacing:.04em;white-space:nowrap}
+  .back{left:8px;top:12px;font-size:12px;padding:7px 8px}
+  .arrow{top:31vh;top:31svh}
+  .arrow.prev{left:4px}.arrow.next{right:4px}.arrow{width:34px;height:64px;margin-top:-32px;font-size:20px}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  .pop .card,.pop.up .card,.pop .sh,.pop.up .sh{transition:none}
+  .puff,.fall,.fall>svg,.bird,.wing,.steam,.ember,.flick,.tram,.sheet.open{animation:none}
+}
+</style>
+</head>
+<body>
+<a class="back" href="../">← 天馬行空</a>
+<nav class="tabs" aria-label="章節">
+  <button class="tab" data-go="0" style="--c:#8a4b2a">栗子窯</button>
+  <button class="tab" data-go="1" style="--c:#a8402f">今日出爐</button>
+  <button class="tab" data-go="2" style="--c:#6f7d4a">窯邊故事</button>
+  <button class="tab" data-go="3" style="--c:#456e6b">來店坐坐</button>
+</nav>
+<main class="viewport" id="vp">
+  <div id="sky" aria-hidden="true"></div>
+  <div class="book" id="book">
+    <div class="cover"></div>
+    <div class="block"><div class="edgefront"></div></div>
+    <div class="page left" id="pl"></div>
+    <div class="page right" id="pr"></div>
+  </div>
+</main>
+<section id="mcopy" aria-live="polite"></section>
+<button class="arrow prev" id="prev" aria-label="上一頁">‹</button>
+<button class="arrow next" id="next" aria-label="下一頁">›</button>
+<div class="hint" id="hint">點右邊的書頁或 → 翻頁 · 點麵包看看它是什麼</div>
+
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="bk-title">
+  <button class="close" data-action="close" aria-label="關閉">×</button>
+  <form id="bkform">
+    <div class="kicker">預訂單 · ORDER SLIP</div>
+    <h3 id="bk-title">預訂明天的麵包</h3>
+    <p style="margin:4px 0 6px;font-size:15px;opacity:.85">留下名字，阿栗會把麵包包好、寫上你的名字，放在窯邊等你。</p>
+    <label for="bk-name">名字</label>
+    <input id="bk-name" type="text" required autocomplete="name" placeholder="例如：小栗鼠">
+    <label>想要的麵包</label>
+    <div class="checks" id="bk-items"></div>
+    <label for="bk-time">取貨時間</label>
+    <select id="bk-time"><option>06:30 剛出爐</option><option>08:00 早餐時段</option><option>12:00 午餐</option><option>15:30 下午茶</option></select>
+    <div class="btns"><button class="btn primary" type="submit">交給阿栗</button></div>
+  </form>
+  <div class="done"><p style="font-size:44px;margin:0">🌰</p><p><b id="bk-who"></b>，阿栗收到了！明天見。</p>
+    <p class="note">（這是示範網頁，訂單不會真的送出。）</p>
+    <div class="btns" style="justify-content:center"><button class="btn" data-action="close">好的</button></div></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="fib" patternUnits="userSpaceOnUse" width="180" height="180"><image id="fibimg" width="180" height="180"/></pattern>
+    <filter id="lay" x="-15%" y="-15%" width="135%" height="140%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="1.1" dy="1.5" stdDeviation="1" flood-color="#5a321c" flood-opacity=".42" result="ds"/>
+      <feMorphology in="SourceAlpha" operator="erode" radius=".5" result="er"/>
+      <feOffset in="er" dx="1" dy="1.2" result="of"/>
+      <feComposite in="er" in2="of" operator="out" result="strip"/>
+      <feFlood flood-color="#fbf3e2" flood-opacity=".6"/><feComposite in2="strip" operator="in" result="lit"/>
+      <feMerge><feMergeNode in="ds"/><feMergeNode in="lit"/></feMerge>
+    </filter>
+    <filter id="sheetsh" x="-10%" y="-10%" width="125%" height="125%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="1.6" dy="2.2" stdDeviation="1.5" flood-color="#4f2a16" flood-opacity=".45"/>
+    </filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+</svg>
+
+<script>
+'use strict';
+/* ---------- palette ---------- */
+const C = {
+  ink:'#4a2e22', core:'#fbf3e2', sh:'#6b3c22', page:'#efe2c6',
+  crust:'#b06a3a', crustD:'#8a4b2a', golden:'#d9953f', gold:'#e2b46a', butter:'#f0d49a',
+  berry:'#b4463a', berryD:'#8e3229', sage:'#8f9b62', sageD:'#6f7d4a', sageL:'#b3b87c', olive:'#a39a55',
+  teal:'#5e8c88', tealD:'#456e6b', cream:'#f2e3c4', creamD:'#e0cba2',
+  brick:'#b8664a', brickD:'#94503a', wood:'#a3714a', woodD:'#76492f', woodL:'#c4946a',
+  lamp:'#ffc45a', glow:'#f6c768', leafO:'#d08a3c', leafR:'#bf5b34', leafY:'#e3b85c', slate:'#4e5a4a'
+};
+/* ---------- tiny geometry ---------- */
+const rng = s => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+const f = n => (+n).toFixed(1);
+const ell = (cx,cy,rx,ry) => `M${f(cx-rx)} ${f(cy)}a${f(rx)} ${f(ry)} 0 1 0 ${f(2*rx)} 0a${f(rx)} ${f(ry)} 0 1 0 ${f(-2*rx)} 0Z`;
+const rr = (x,y,w,h,r) => `M${f(x+r)} ${f(y)}H${f(x+w-r)}Q${f(x+w)} ${f(y)} ${f(x+w)} ${f(y+r)}V${f(y+h-r)}Q${f(x+w)} ${f(y+h)} ${f(x+w-r)} ${f(y+h)}H${f(x+r)}Q${f(x)} ${f(y+h)} ${f(x)} ${f(y+h-r)}V${f(y+r)}Q${f(x)} ${f(y)} ${f(x+r)} ${f(y)}Z`;
+const poly = pts => 'M' + pts.map(p => f(p[0]) + ' ' + f(p[1])).join('L') + 'Z';
+function lobes(cx,cy,rx,ry,n,amp,seed,rot=0){
+  const r = rng(seed), P = [];
+  for (let i=0;i<n;i++){ const a = rot + i/n*Math.PI*2, k = 1 + (r()-.5)*.2; P.push([cx+Math.cos(a)*rx*k, cy+Math.sin(a)*ry*k]); }
+  let d = `M${f(P[0][0])} ${f(P[0][1])}`;
+  for (let i=0;i<n;i++){ const p=P[i], q=P[(i+1)%n], mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2;
+    d += `Q${f(cx+(mx-cx)*(1+amp))} ${f(cy+(my-cy)*(1+amp))} ${f(q[0])} ${f(q[1])}`; }
+  return d + 'Z';
+}
+// a mound with a flat base (bushes, sacks of leaves)
+function mound(x0,w,base,h,n,amp,seed){
+  const r = rng(seed), P=[[x0,base]];
+  for (let i=1;i<n;i++){ const a = Math.PI + i/n*Math.PI; const k = 1+(r()-.5)*.25;
+    P.push([x0+w/2+Math.cos(a)*w/2*(i===1||i===n-1?1:k*.98), base+Math.sin(a)*h*k]); }
+  P.push([x0+w,base]);
+  const cx=x0+w/2; let d=`M${f(P[0][0])} ${f(P[0][1])}`;
+  for (let i=0;i<P.length-1;i++){ const p=P[i], q=P[i+1], mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2;
+    d += `Q${f(cx+(mx-cx)*(1+amp*.5))} ${f(base+(my-base)*(1+amp))} ${f(q[0])} ${f(q[1])}`; }
+  return d+'Z';
+}
+function leaf(x,y,l,w,a){
+  const tx=x+Math.cos(a)*l, ty=y+Math.sin(a)*l, mx=(x+tx)/2, my=(y+ty)/2, nx=-Math.sin(a)*w, ny=Math.cos(a)*w;
+  return `M${f(x)} ${f(y)}Q${f(mx+nx)} ${f(my+ny)} ${f(tx)} ${f(ty)}Q${f(mx-nx)} ${f(my-ny)} ${f(x)} ${f(y)}Z`;
+}
+/* ---------- print helpers ---------- */
+const L = (d,fill,x='') => `<path d="${d}" fill="${fill}" filter="url(#lay)" ${x}/>`;
+const P = (d,fill,x='') => `<path d="${d}" fill="${fill}" ${x}/>`;
+const S = (d,col,w,op=1,x='') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}" ${x}/>`;
+const G = (inner,x='') => `<g filter="url(#lay)" ${x}>${inner}</g>`;
+const T = (x,y,s,txt,fill=C.core,x2='') => `<text x="${x}" y="${y}" font-size="${s}" fill="${fill}" text-anchor="middle" font-family="'Noto Serif TC','Songti TC',Georgia,serif" ${x2.includes('font-weight')?'':'font-weight="700"'} ${x2}>${txt}</text>`;
+let uid = 0;
+// one cut sheet: its colour, its print (clipped), fibre, lit-side highlight, a thin dark cut line (none along the base fold)
+function sheet(d, fill, inner='', o={}){
+  const id = 's'+(uid++), lit = o.lit ?? 1.6;
+  return `<g ${o.top===false?'':'filter="url(#sheetsh)"'}>
+  <clipPath id="c${id}"><path d="${d}"/></clipPath>
+  <mask id="m${id}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="1800" height="1800"><rect x="-400" y="-400" width="1800" height="1800" fill="#fff"/><path d="${d}" transform="translate(${lit} ${lit*1.2})"/></mask>
+  <path d="${d}" fill="${fill}"/>
+  <g clip-path="url(#c${id})">${inner}<rect x="-400" y="-400" width="1800" height="1800" fill="url(#fib)"/>
+  <rect x="-400" y="-400" width="1800" height="1800" fill="${C.core}" opacity="${o.litOp??.72}" mask="url(#m${id})"/></g>
+  <path d="${d}" fill="none" stroke="${C.ink}" stroke-width="${o.sw??1.7}" stroke-linejoin="round" clip-path="url(#base)"/></g>`;
+}
+// every printed piece is drawn once into a canvas (a bitmap), so moving paper never re-runs the SVG filters
+const RAST=[]; const RS=Math.min(2.5,Math.max(1.25,(window.devicePixelRatio||1)*1.3));
+function rasterBox(w,h,body,pad,extraCls=''){
+  const W=w+2*pad, H=h+2*pad, id=RAST.length;
+  RAST.push({W,H,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${-pad} ${-pad} ${W} ${H}">__DEFS__${body}</svg>`});
+  return `<canvas class="art ${extraCls}" data-r="${id}" width="${Math.ceil(W*RS)}" height="${Math.ceil(H*RS)}" style="left:${-pad}px;top:${-pad}px;width:${W}px;height:${H}px"></canvas>`;
+}
+function svgOf(w,h,body,pad=10){
+  return rasterBox(w,h,`<clipPath id="base" clipPathUnits="userSpaceOnUse"><rect x="-500" y="-500" width="${w+1000}" height="${h+499}"/></clipPath>${body}`,pad);
+}
+/* ============ PIECES (each returns {w,h,svg,sh}) ============ */
+function piece(w,h,sheets,sh){ return { w, h, svg: svgOf(w,h,sheets.join('')), sh: sh || null }; }
+
+function hill(w,h,seed,col,dark,acc){
+  const r=rng(seed), n=7, pts=[];
+  for(let i=0;i<=n;i++) pts.push([i*w/n, 14 + r()*h*.45 + (i%2?10:0)]);
+  let d=`M0 ${h}L0 ${f(pts[0][1])}`;
+  for(let i=0;i<n;i++){ const p=pts[i],q=pts[i+1]; d+=`Q${f(p[0]+w/n*.5)} ${f(Math.min(p[1],q[1])-14)} ${f(q[0])} ${f(q[1])}`; }
+  d+=`L${w} ${h}Z`;
+  let inner='';
+  for(let k=1;k<6;k++){ let s=`M-10 ${f(pts[0][1]+k*20)}`; for(let i=0;i<n;i++){const q=pts[i+1]; s+=`Q${f(pts[i][0]+w/n*.5)} ${f(Math.min(pts[i][1],q[1])-8+k*20)} ${f(q[0])} ${f(q[1]+k*20)}`;}
+    inner+=S(s, k%2?dark:acc, 5, .45); }
+  // hedgerow + small orchard trees
+  let hedge=''; for(let i=0;i<9;i++){ const x=30+i*w/9+r()*20, y=pts[Math.min(n,Math.round(x/w*n))][1]+34+r()*12; hedge+=P(lobes(x,y,16,10,7,.3,seed+i),dark); }
+  inner+=G(hedge);
+  let tr=''; for(let i=0;i<4;i++){ const x=60+r()*(w-120), y=h*.55+r()*h*.2; tr+=P(rr(x-2,y,4,14,1),C.woodD)+P(lobes(x,y-4,12,10,7,.3,seed*3+i),i%2?C.leafO:acc); }
+  inner+=G(tr);
+  return piece(w,h,[sheet(d,col,inner)], d);
+}
+
+function treePlane(w,h,seed,pal){
+  const r=rng(seed), cx=w/2;
+  const trunk=`M${f(cx-12)} ${h}C${f(cx-8)} ${f(h*.8)} ${f(cx-6)} ${f(h*.62)} ${f(cx-20)} ${f(h*.5)}L${f(cx-6)} ${f(h*.5)}L${f(cx+1)} ${f(h*.56)}L${f(cx+12)} ${f(h*.46)}L${f(cx+20)} ${f(h*.5)}C${f(cx+8)} ${f(h*.62)} ${f(cx+8)} ${f(h*.8)} ${f(cx+13)} ${h}Z`;
+  const bark = S(`M${f(cx-4)} ${h-4}Q${f(cx-1)} ${f(h*.75)} ${f(cx-5)} ${f(h*.58)}`,C.ink,2,.45)+S(`M${f(cx+5)} ${h-10}Q${f(cx+7)} ${f(h*.78)} ${f(cx+3)} ${f(h*.64)}`,C.ink,1.6,.35)
+    + P(rr(cx-13,h-18,26,18,2),'#5e3a26',`opacity=".5"`);
+  const crown=lobes(cx,h*.37,w*.47,h*.35,11,.24,seed);
+  let inner = L(lobes(cx+w*.07,h*.46,w*.34,h*.22,9,.22,seed+1),pal.dark) + L(lobes(cx-w*.1,h*.27,w*.27,h*.16,8,.22,seed+2),pal.light);
+  let lv='';
+  for(let i=0;i<20;i++){ const a=r()*Math.PI*2, rad=Math.sqrt(r())*.82, x=cx+Math.cos(a)*w*.42*rad, y=h*.37+Math.sin(a)*h*.31*rad;
+    lv+=P(leaf(x,y,w*.15,w*.05,r()*Math.PI*2), i%3===0?pal.l2:pal.l1); }
+  inner+=G(lv);
+  let nuts=''; for(let i=0;i<5;i++){ const x=cx+(r()-.5)*w*.6, y=h*.3+(r()-.3)*h*.3; nuts+=P(ell(x,y,6,5.5),C.crustD)+P(ell(x-1.5,y-1.8,2.2,1.6),C.butter,`opacity=".8"`); }
+  inner+=G(nuts);
+  return [sheet(trunk,C.woodD,bark), sheet(crown,pal.base,inner)];
+}
+const TREE_A={base:'#c98a3e',dark:'#a8622f',light:'#e0b35a',l1:'#bf5b34',l2:'#f0d08a'};
+const TREE_B={base:'#a7a052',dark:'#7f8443',light:'#cdb766',l1:'#d08a3c',l2:'#ead48c'};
+const TREE_C={base:'#b9603a',dark:'#94442b',light:'#d9894c',l1:'#e3b85c',l2:'#f2d9a0'};
+function tree(w,h,seed,pal){
+  const a=treePlane(w,h,seed,pal), b=treePlane(w,h,seed+50,pal);
+  const crown=lobes(w/2,h*.37,w*.47,h*.35,11,.24,seed);
+  return { w,h, cross:true, svg:svgOf(w,h,a.join('')), svgB:svgOf(w,h,b.join('')), sh: crown + `M${w/2-10} ${h}L${w/2-8} ${h*.5}L${w/2+8} ${h*.5}L${w/2+10} ${h}Z` };
+}
+
+function bush(w,h,seed,pal,flowers){
+  const r=rng(seed), d=mound(0,w,h,h,9,.35,seed);
+  let inner=L(mound(w*.08,w*.84,h+4,h*.55,8,.35,seed+3),pal.dark)+L(mound(w*.15,w*.45,h*.55,h*.4,6,.4,seed+4),pal.light);
+  let dots='';
+  for(let i=0;i<Math.round(w/9);i++){ const x=w*.12+r()*w*.76, y=h*.25+r()*h*.6;
+    dots+= flowers ? P(lobes(x,y,5,5,5,.6,seed+i),flowers)+P(ell(x,y,1.8,1.8),C.gold) : P(leaf(x,y,w*.08,w*.028,r()*6.28),i%2?pal.l1:C.leafO); }
+  inner+=G(dots);
+  return piece(w,h,[sheet(d,pal.base,inner)], d);
+}
+const BUSH_S={base:C.sage,dark:C.sageD,light:C.sageL,l1:'#d8c27a'};
+const BUSH_O={base:'#b4873f',dark:'#93682f',light:'#d7ae5c',l1:'#bf5b34'};
+
+function lamp(){
+  const w=46,h=214;
+  const pole=`M20 ${h}L20 52L26 52L26 ${h}Z M14 ${h}L32 ${h}L29 ${h-14}L17 ${h-14}Z`;
+  const box=poly([[8,16],[38,16],[34,50],[12,50]]);
+  const cap=`M4 18L23 2L42 18Z`;
+  const glow=P(poly([[12,20],[34,20],[31,46],[15,46]]),C.lamp)+S('M23 20V46',C.ink,1.5,.6)+P(ell(23,32,6,8),'#ffe2a0','opacity=".8"');
+  return piece(w,h,[sheet(pole,'#3f4a45',S(`M23 60V${h-20}`,'#6a7a72',1.4,.7)),sheet(box,'#3f4a45',glow),sheet(cap,'#3f4a45',P(ell(23,4,3,3),C.gold))],
+    pole+box+cap);
+}
+function chalkboard(){
+  const w=88,h=104;
+  const legs=`M10 ${h}L26 0L62 0L78 ${h}L71 ${h}L58 8L30 8L17 ${h}Z`;
+  const board=rr(14,6,60,64,3);
+  const chalk=T(44,26,13,'今日出爐','#efe6d2','font-weight="600"')+S('M24 40Q34 30 44 40Q54 30 64 40',  '#efe6d2',2,.9)+S('M27 48Q44 58 61 48','#efe6d2',1.6,.7)+T(44,64,10,'栗子塔','#f3c7a6','font-weight="600"');
+  return piece(w,h,[sheet(legs,C.woodD,''),sheet(board,C.slate,chalk)], legs);
+}
+function bench(){
+  const w=124,h=62;
+  const back=rr(8,0,108,9,2)+rr(8,14,108,9,2);
+  const seat=rr(0,30,124,10,2)+`M10 40H20V62H10Z M104 40H114V62H104Z M14 22H20V30H14Z M104 22H110V30H104Z`;
+  const grain=S('M14 4H60M70 18H110M6 35H56',C.woodD,1.2,.5);
+  return piece(w,h,[sheet(back,C.wood,grain),sheet(seat,C.woodL,S('M12 35H118',C.woodD,1.2,.45))], back+seat);
+}
+function pot(seed,flower){
+  const w=42,h=60;
+  const p=poly([[6,30],[36,30],[31,60],[11,60]]);
+  const plant=mound(0,42,32,30,7,.4,seed);
+  let fl=''; const r=rng(seed); for(let i=0;i<6;i++){const x=7+r()*28,y=10+r()*18; fl+=P(lobes(x,y,4.5,4.5,5,.6,seed+i),flower)+P(ell(x,y,1.5,1.5),C.gold);}
+  return piece(w,h,[sheet(plant,C.sage,L(mound(6,30,32,16,5,.4,seed+2),C.sageD)+G(fl)),sheet(p,C.brick,P(rr(5,30,32,7,2),C.brickD)+S('M12 46H30',C.core,1.2,.4))], plant+p);
+}
+function cat(){
+  const w=54,h=60;
+  const tail='M40 58Q58 52 52 34Q50 28 46 32Q50 44 36 52Z';
+  const body='M10 60Q4 40 16 30Q14 22 16 14L13 2L22 9Q27 7 32 9L41 2L38 14Q40 22 37 30Q48 40 42 60Z';
+  const face=P(ell(21,19,1.8,2.2),C.ink)+P(ell(32,19,1.8,2.2),C.ink)+P('M25 24L28 24L26.5 26Z',C.berryD)+S('M26.5 26Q24 29 22 27M26.5 26Q29 29 31 27',C.ink,1,.7)
+    +P(mound(16,22,60,22,5,.3,4),C.cream)+S('M14 36Q20 34 22 40M36 38Q32 35 30 41M18 13L22 15M36 13L32 15',C.leafR,2.2,.8);
+  return piece(w,h,[sheet(tail,C.leafO,S('M44 40Q48 44 44 50',C.leafR,2.4,.8)),sheet(body,C.leafO,face)], tail+body);
+}
+function cart(){
+  const w=124,h=100;
+  const loaves=`M22 44L40 4L50 8L34 46Z M44 44L56 0L67 3L56 46Z M64 44L84 8L93 13L74 47Z`;
+  const scores=S('M38 14L45 17M35 22L42 25M32 30L39 33M55 10L62 12M53 19L60 21M51 28L58 30M80 18L86 22M76 26L82 30',C.butter,2.5,.9);
+  const box=rr(8,42,96,34,3)+`M104 46L122 30L124 34L108 50Z`;
+  const boxp=S('M14 54H98M14 64H98',C.woodD,1.4,.5)+T(56,62,12,'BREAD',C.core,'letter-spacing="2"');
+  const wheel=ell(36,84,15,15)+ell(84,84,15,15);
+  const spokes=S('M36 70V98M22 84H50M84 70V98M70 84H98',C.ink,1.6,.6)+P(ell(36,84,4,4),C.gold)+P(ell(84,84,4,4),C.gold);
+  return piece(w,h,[sheet(loaves,C.golden,scores),sheet(box,C.berry,boxp),sheet(wheel,C.woodD,spokes)], loaves+box+wheel);
+}
+function fence(seed){
+  const w=170,h=56; let pk='';
+  for(let i=0;i<8;i++){ const x=6+i*21; pk+=`M${x} ${h}L${x} 12L${x+6} 2L${x+12} 12L${x+12} ${h}Z `; }
+  const rails=rr(0,18,w,8,2)+rr(0,38,w,8,2);
+  return piece(w,h,[sheet(rails,C.woodD,''),sheet(pk,C.cream,S('M0 30H170',C.creamD,6,.0))], pk+rails);
+}
+function mailbox(){
+  const w=40,h=88;
+  const post='M17 88V38H23V88Z';
+  const box='M4 40V18Q4 6 20 6Q36 6 36 18V40Z';
+  const flag='M34 14V2H44V8H38V14Z';
+  return piece(w,h,[sheet(post,C.woodD,''),sheet(flag,C.berry,''),sheet(box,C.teal,P(rr(10,24,20,4,2),C.tealD)+T(20,36,8,'POST',C.core))], post+box);
+}
+function crate(seed){
+  const w=72,h=50, r=rng(seed);
+  let nuts=''; for(let i=0;i<9;i++){const x=10+r()*52,y=10+r()*10; nuts+=P(`M${f(x-7)} ${f(y+6)}Q${f(x-7)} ${f(y-6)} ${f(x)} ${f(y-8)}Q${f(x+7)} ${f(y-6)} ${f(x+7)} ${f(y+6)}Z`,i%2?C.crustD:'#6e3a22')+P(ell(x,y+4,6,2.4),C.butter,'opacity=".85"');}
+  const pile=mound(4,64,24,20,6,.3,seed);
+  const box=rr(0,22,72,28,2);
+  return piece(w,h,[sheet(pile,C.crustD,G(nuts)),sheet(box,C.wood,S('M4 36H68',C.woodD,1.4,.6)+S('M24 24V48M48 24V48',C.woodD,1.2,.4))], pile+box);
+}
+function wheat(seed){
+  const w=96,h=156, r=rng(seed);
+  let stalks=`M36 ${h}L40 74L56 74L60 ${h}Z`;
+  let heads=''; for(let i=0;i<7;i++){ const a=-Math.PI/2+(i-3)*.2, x=48+Math.cos(a)*70, y=96+Math.sin(a)*70; heads+=leaf(48+Math.cos(a)*40,96+Math.sin(a)*40, 42, 8, a)+' '; }
+  let grain=''; for(let i=0;i<7;i++){ const a=-Math.PI/2+(i-3)*.2; for(let k=0;k<4;k++){ const x=48+Math.cos(a)*(50+k*8), y=96+Math.sin(a)*(50+k*8); grain+=S(`M${f(x-4)} ${f(y+2)}L${f(x)} ${f(y-2)}L${f(x+4)} ${f(y+2)}`,C.crustD,1.3,.6);} }
+  const tie=rr(34,108,28,9,2);
+  return piece(w,h,[sheet(stalks,C.gold,S('M42 150L46 80M48 150L48 80M54 150L50 80',C.golden,1.5,.8)),sheet(heads,C.golden,grain),sheet(tie,C.berry,'')], stalks+heads);
+}
+function puffSvg(seed,s=1){ const w=40*s; return `<svg width="${w}" height="${w}" viewBox="-20 -20 40 40" style="overflow:visible"><path d="${lobes(0,0,15,13,7,.35,seed)}" fill="#ece0ca" stroke="${C.ink}" stroke-width="1.2" opacity=".95"/><path d="${lobes(-3,-3,8,6,6,.3,seed+1)}" fill="#f8efdd"/></svg>`; }
+function leafSvg(col,s=1){ return `<svg width="${22*s}" height="${22*s}" viewBox="-11 -11 22 22" style="overflow:visible"><path d="${leaf(-9,4,20,5,-.4)}" fill="${col}" stroke="${C.ink}" stroke-width="1"/><path d="M-8 4L9 -3" stroke="${C.crustD}" stroke-width="1" opacity=".7"/></svg>`; }
+
+/* ---- the shop: a box fold with a gabled roof ---- */
+function shop(){
+  const W=280,H=330,D=150, a=Math.atan2(100,140), deg=a*180/Math.PI, Ls=Math.hypot(140,100);
+  const facadeD='M0 330L0 118L140 18L280 118L280 330Z';
+  const timber = P('M0 116H280V128H0Z',C.woodD)+P('M0 120H10V330H0Z M270 120H280V330H270Z',C.woodD)
+    + S('M20 116L140 30L260 116',C.woodD,7,1) + P('M0 306H280V330H0Z',C.brick);
+  let bricks=''; for(let y=306;y<330;y+=8) for(let x=(y/8%2)*14-14;x<280;x+=28) bricks+=`M${x} ${y}h26v7h-26Z`;
+  const facade = sheet(facadeD,'#e6b86c', timber + P(bricks,C.brickD,'opacity=".55"') + S('M30 140Q60 150 40 170M240 150Q250 170 230 180',C.creamD,2,.0));
+  const attic = sheet(ell(140,78,24,24),C.woodD, P(ell(140,78,18,18),C.glow)+S('M140 60V96M122 78H158',C.woodD,3,1)+P(ell(134,72,5,4),'#fff1c8','opacity=".7"'));
+  const box2 = sheet(rr(112,100,56,12,3),C.wood, G(P(lobes(120,99,6,5,5,.5,1),C.berry)+P(lobes(132,98,6,5,5,.5,2),C.butter)+P(lobes(146,99,6,5,5,.5,3),C.berry)+P(lobes(159,98,6,5,5,.5,4),C.cream)));
+  const signD = rr(56,134,168,36,5);
+  const sign = sheet(signD,C.woodD, P(rr(62,139,156,26,3),'#5e3a26')+T(140,161,22,'栗　子　窯',C.butter,'letter-spacing="1"')+P(ell(76,152,6,5.5),C.crust)+P(ell(204,152,6,5.5),C.crust));
+  const winD='M22 302L22 212Q22 184 52 184L120 184Q150 184 150 212L150 302Z';
+  let loaves=''; [[44,230],[70,226],[96,231],[122,227]].forEach(([x,y],i)=>loaves+=P(ell(x,y,12,8),i%2?C.crust:C.golden));
+  [[40,262],[62,258],[86,262],[110,259],[132,262]].forEach(([x,y],i)=>loaves+=P(lobes(x,y,10,8,6,.2,i+7),i%2?C.golden:C.crustD));
+  const glass = P(rr(30,192,112,104,2),C.glow) + P(rr(30,240,112,5,1),C.woodD) + P(rr(30,276,112,5,1),C.woodD) + G(loaves)
+     + S('M86 192V296',C.woodD,4,1) + P('M34 196L60 196L38 236Z','#fff1c8','opacity=".5"');
+  const win = sheet(winD,C.woodD,glass);
+  let stripes=''; for(let i=0;i<9;i++) stripes+=`M${10+i*18} 150h9v50h-9Z`;
+  let scal='M8 160L164 160L168 186'; for(let i=0;i<9;i++){ const x=168-i*17.8; scal+=`Q${f(x-9)} 198 ${f(x-17.8)} 186`; } scal+='L8 160Z';
+  const awning = sheet(scal,C.cream,P(stripes,C.berry)+S('M8 166H166',C.berryD,2,.5));
+  const doorF = sheet('M170 330L170 214Q170 184 210 184Q250 184 250 214L250 330Z',C.woodD,'');
+  const door = sheet('M178 330L178 216Q178 192 210 192Q242 192 242 216L242 330Z',C.teal,
+    P(ell(210,222,13,13),C.glow)+S('M210 209V235M197 222H223',C.woodD,2.4,1)+L(rr(186,248,48,30,3),C.tealD)+L(rr(186,286,48,36,3),C.tealD)+P(ell(232,288,4,4),C.gold));
+  const step = sheet(rr(164,316,92,14,2),'#cdb791',S('M168 323H252',C.creamD,1.5,.8));
+  const hang = sheet('M252 150H274V154H256V160H252Z',C.woodD,'') + sheet(`M246 162Q264 156 274 172Q262 168 258 178Q252 170 246 176Q248 168 246 162Z`,C.golden,S('M254 166L258 174M262 163L265 171',C.crustD,1.6,.8));
+  const front = svgOf(W,H,[facade,attic,box2,sign,win,awning,doorF,door,step,hang].join(''),12);
+  // walls
+  const wallH=212;
+  const wallPrint=(c)=>P(`M0 0H${D}V10H0Z`,C.woodD)+P(`M0 188H${D}V${wallH}H0Z`,C.brick)+S(`M0 188L${D} 12`,C.woodD,6,1)
+    + L(rr(52,70,46,52,3),C.woodD)+P(rr(57,75,36,42,2),C.glow)+S('M75 75V117M57 96H93',C.woodD,2.5,1)+L(rr(48,124,54,10,2),C.wood)
+    + G(P(lobes(56,122,6,5,5,.5,9),C.berry)+P(lobes(70,121,6,5,5,.5,8),C.butter)+P(lobes(84,122,6,5,5,.5,7),C.berry)+P(lobes(96,121,6,5,5,.5,6),C.cream));
+  const wallD=`M0 0H${D}V${wallH}H0Z`;
+  const wallL = svgOf(D,wallH,sheet(wallD,'#ecc47c',wallPrint(),{top:false}),2);
+  const wallR = svgOf(D,wallH,sheet(wallD,'#c7984f',wallPrint(),{top:false}),2);
+  // roof planes: shingle columns, scallops facing down-slope
+  const RL=Ls+16, RD=D+16;
+  const roofPrint=(base,dark,flip)=>{ let s=''; for(let i=0;i<RL/16;i++){ const x=flip? RL-i*16 : i*16; let col=`M${x} 0`; for(let y=0;y<RD;y+=16){ col+= flip? `Q${x-12} ${y+8} ${x} ${y+16}` : `Q${x+12} ${y+8} ${x} ${y+16}`; } col+=`L${flip?x+16:x-16} ${RD}L${flip?x+16:x-16} 0Z`; s+=P(col,i%2?dark:base); }
+    const r=rng(flip?3:4); let lv=''; for(let i=0;i<5;i++) lv+=P(leaf(r()*RL,r()*RD,13,4,r()*6),i%2?C.leafR:C.leafY);
+    return s+S(`M0 0V${RD}`,C.ink,2,.0)+G(lv); };
+  const roofD=`M0 0H${f(RL)}V${RD}H0Z`;
+  const roofL = svgOf(RL,RD,sheet(roofD,'#9c4a32',roofPrint('#a9553a','#8a3f2b',false),{top:false}),2);
+  const roofR = svgOf(RL,RD,sheet(roofD,'#7f3a28',roofPrint('#8c4430','#73331f',true),{top:false}),2);
+  const html = `<div class="plane" style="width:${W}px;height:${H}px">${front}</div>
+   <div class="plane" style="left:${-D}px;top:118px;width:${D}px;height:${wallH}px;transform-origin:100% 50%;transform:rotateY(-90deg)">${wallL}</div>
+   <div class="plane" style="left:${W}px;top:118px;width:${D}px;height:${wallH}px;transform-origin:0 50%;transform:rotateY(90deg)">${wallR}</div>
+   <div class="plane" style="left:${f(-13)}px;top:${f(127-RD)}px;width:${f(RL)}px;height:${RD}px;transform-origin:0 100%;transform:translateZ(10px) rotateZ(${f(-deg)}deg) rotateX(90deg)">${roofL}</div>
+   <div class="plane" style="left:140px;top:${f(18-RD+1)}px;width:${f(RL)}px;height:${RD}px;transform-origin:0 100%;transform:translateZ(10px) rotateZ(${f(deg)}deg) rotateX(90deg)">${roofR}</div>`;
+  return { w:W, h:H, html, sh: facadeD };
+}
+function chimney(h){ const w=36; const d=`M3 ${h}V12H0V0H36V12H33V${h}Z`;
+  let b=''; for(let y=14;y<70;y+=9) b+=`M3 ${y}H33`;
+  return piece(w,h,[sheet(d,C.brick,S(b,C.brickD,1.4,.7)+P(rr(0,0,36,12,2),C.brickD))], d); }
+
+/* ---- breads ---- */
+function boule(){ const w=130,h=92, d='M2 92C0 34 32 6 65 6C98 6 130 34 128 92Z';
+  let dust=''; const r=rng(5); for(let i=0;i<26;i++) dust+=P(ell(14+r()*100,18+r()*40,1.4,1.4),C.core);
+  return piece(w,h,[sheet(d,'#b9733d',L('M2 92C4 70 30 58 65 58C100 58 126 70 128 92Z','#9a5a30')+dust
+    +S('M40 26Q62 46 92 30M28 48Q64 70 104 46M64 12Q58 40 66 70',  '#eed09a',6,1)+S('M40 26Q62 46 92 30M28 48Q64 70 104 46M64 12Q58 40 66 70',C.crustD,1.2,.6,'transform="translate(1.5 2)"'))], d); }
+function croissant(){ const w=156,h=74; const segs=[[20,56,20,14,-.6],[136,56,20,14,.6],[44,40,24,20,-.3],[112,40,24,20,.3],[78,34,30,26,0]];
+  const sh = segs.map(s=>ell(s[0],s[1],s[2],s[3])).join('');
+  return piece(w,h, segs.map((s,i)=>sheet(ell(s[0],s[1],s[2],s[3]), i%2?C.golden:'#c27a33', P(ell(s[0]-s[2]*.2,s[1]-s[3]*.35,s[2]*.6,s[3]*.35),C.butter,'opacity=".75"')+S(`M${s[0]-s[2]*.7} ${s[1]+s[3]*.3}Q${s[0]} ${s[1]+s[3]*.8} ${s[0]+s[2]*.7} ${s[1]+s[3]*.3}`,C.crustD,2,.5))), sh); }
+function cinnamon(){ const w=112,h=84, d='M4 84Q0 30 56 26Q112 30 108 84Z';
+  let sp='M56 56'; for(let a=0;a<14;a+=.35){ const rr2=3+a*2.7; sp+=`L${f(56+Math.cos(a)*rr2*1.25)} ${f(56+Math.sin(a)*rr2*.8)}`; }
+  return piece(w,h,[sheet(d,'#c98448',S(sp,'#7a3f22',4,.85)+S('M14 36Q24 46 32 34Q40 46 50 32Q58 46 68 32Q76 46 86 34Q94 46 100 38',C.core,5,.95)+S('M14 36Q24 46 32 34Q40 46 50 32Q58 46 68 32Q76 46 86 34Q94 46 100 38',C.creamD,1.2,.8,'transform="translate(1 2)"'))], d); }
+function melonpan(){ const w=112,h=74, d='M2 74C2 24 30 4 56 4C82 4 110 24 110 74Z';
+  let g=''; for(let i=-6;i<10;i++){ g+=`M${i*14} 0L${i*14+70} 80M${i*14+70} 0L${i*14} 80`; }
+  let sug=''; const r=rng(9); for(let i=0;i<30;i++) sug+=P(rr(8+r()*96,10+r()*50,2,2,.5),C.core);
+  return piece(w,h,[sheet(d,'#e3b25a',S(g,'#f4dc9e',3,.95)+S(g,'#b9803a',1,.5,'transform="translate(1.6 1.6)"')+G(sug)+P('M2 74C10 62 30 58 56 58C82 58 102 62 110 74Z','#c98a3e'))], d); }
+function tart(){ const w=112,h=100;
+  const shell=`M8 64H104L96 100H16Z`;
+  let fl=''; for(let i=0;i<9;i++) fl+=`M${18+i*9.6} 66V98`;
+  let cream='M18 64'; for(let k=0;k<4;k++){ const y=60-k*11, wv=40-k*8; cream=cream; }
+  const mont=`M14 66Q12 40 30 34Q34 16 56 14Q78 16 82 34Q100 40 98 66Z`;
+  let str=''; for(let k=0;k<6;k++){ const y=58-k*8, x0=22+k*4, x1=90-k*4; str+=`M${x0} ${y}Q${(x0+x1)/2-10} ${y-8} ${(x0+x1)/2} ${y}Q${(x0+x1)/2+10} ${y+8} ${x1} ${y}`; }
+  const nut='M44 14Q44 -2 56 -2Q68 -2 68 14Q56 20 44 14Z';
+  return piece(w,h,[sheet(shell,C.golden,S(fl,C.crustD,1.4,.55)),sheet(mont,'#a56638',S(str,'#7d4526',2.4,.8)+S(str,'#c98a5a',1.2,.8,'transform="translate(-1 -1.5)"')),
+    sheet(nut,'#7a3a20',P(ell(52,5,4,3),C.butter,'opacity=".8"')+P(ell(56,16,10,2.5),C.cream))], shell+mont+nut); }
+function baguettes(){ const w=124,h=146;
+  const loaves = `M20 70L36 4L50 8L38 74Z M46 70L58 0L72 3L64 74Z M70 70L88 6L101 11L84 76Z`;
+  let sc=''; [[35,10,-1.3],[60,6,-1.4],[88,14,-1.25]].forEach(([x,y,a])=>{ for(let k=1;k<5;k++){const xx=x+Math.cos(a)*-k*14, yy=y+Math.sin(a)*-k*14; sc+=`M${f(xx-5)} ${f(yy+1)}L${f(xx+3)} ${f(yy-3)}`;} });
+  const basket=`M6 66H118L106 146H18Z`;
+  let weave=''; for(let y=74;y<146;y+=10) weave+=`M8 ${y}Q62 ${y+6} 116 ${y}`; for(let x=16;x<118;x+=12) weave+=`M${x} 66L${x+ (x<62?4:-4)} 146`;
+  return piece(w,h,[sheet(loaves,'#cf8c44',S(sc,C.butter,3,.95)),sheet(basket,C.woodL,S(weave,C.woodD,1.6,.55)+P(rr(4,62,116,10,3),C.wood))], loaves+basket); }
+function redbean(){ const w=104,h=68, d='M2 68C2 22 28 4 52 4C76 4 102 22 102 68Z';
+  let ses=''; const r=rng(12); for(let i=0;i<9;i++) ses+=P(ell(44+r()*16,14+r()*10,1.8,1),'#3a2418');
+  return piece(w,h,[sheet(d,'#a8582f',L(lobes(52,20,30,14,8,.15,3),'#c0703c')+P(ell(40,16,14,5),C.butter,'opacity=".35"')+ses+P('M2 68C10 56 30 52 52 52C74 52 94 56 102 68Z','#8a4526'))], d); }
+function jar(){ const w=64,h=86, d='M10 86V26Q10 18 18 16V8H46V16Q54 18 54 26V86Z';
+  let ck=''; [[22,70],[42,72],[32,56],[22,44],[42,46],[32,32]].forEach(([x,y],i)=>ck+=P(ell(x,y,10,8),i%2?C.golden:C.crust)+P(ell(x-2,y-2,1.5,1.5),'#4a2a1a')+P(ell(x+3,y+1,1.5,1.5),'#4a2a1a'));
+  return piece(w,h,[sheet(d,'#d6dccb',G(ck)+P('M14 30V80',C.core,'stroke="#fbf3e2" stroke-width="3" opacity=".6"')+P(rr(16,2,32,10,3),C.berry))], d); }
+function register(){ const w=112,h=96, d='M8 96L14 40H98L104 96Z M24 40V14Q24 6 32 6H80Q88 6 88 14V40Z';
+  let keys=''; for(let r2=0;r2<3;r2++) for(let c=0;c<5;c++) keys+=P(ell(30+c*13+r2*2,56+r2*11,4.5,4),C.cream);
+  return piece(w,h,[sheet(d,C.teal,P(rr(32,12,48,18,2),'#f0d49a')+T(56,27,13,'¥ 85',C.ink)+G(keys)+P(rr(14,84,84,12,2),C.tealD)+S('M20 46H92',C.gold,2,.8))], d); }
+function tag(price,seed){ const w=60,h=72; const stick='M28 72V20H32V72Z'; const flag=`M6 0H54L50 14L54 28H6Z`;
+  return piece(w,h,[sheet(stick,C.woodD,''),sheet(flag,C.cream,T(30,20,14,price,C.ink)+S('M10 4H50',C.berry,2,.6))], stick+flag); }
+function hutch(){
+  const w=520,h=300, d='M0 300L0 40L18 40L18 22Q260 -8 502 22L502 40L520 40L520 300Z';
+  const r=rng(31); let shelf='';
+  const row=(y,kind)=>{ let s=''; for(let x=50;x<480;x+=kind==='b'?46:40){ const c=r()<.5?C.golden:C.crust;
+      if(kind==='b') s+=P(lobes(x,y-12,20,13,7,.15,x),c)+S(`M${x-8} ${y-18}L${x+8} ${y-10}`,C.butter,2.5,.9);
+      else if(kind==='l') s+=P(rr(x-17,y-20,34,20,9),c)+S(`M${x-10} ${y-14}L${x-4} ${y-10}M${x} ${y-15}L${x+6} ${y-11}`,C.butter,2,.9);
+      else s+=P(ell(x,y-9,16,9),c)+P(ell(x-4,y-12,6,2.5),C.butter,'opacity=".7"'); }
+    return s; };
+  shelf+=G(row(118,'b'))+G(row(190,'l'))+G(row(262,'r'));
+  const inner=L(rr(28,52,464,230,4),'#c79a68')+P(rr(28,52,464,230,4),C.woodD,'opacity=".18"')
+    +L(rr(22,116,476,10,2),C.woodD)+L(rr(22,188,476,10,2),C.woodD)+L(rr(22,260,476,10,2),C.woodD)+shelf
+    +L(rr(170,10,180,30,4),C.berry)+T(260,32,18,'每 日 現 烤',C.core,'letter-spacing="2"')
+    +G(P(lobes(40,30,9,8,6,.4,1),C.leafR)+P(lobes(480,30,9,8,6,.4,2),C.leafY));
+  return piece(w,h,[sheet(d,C.wood,inner)], d);
+}
+/* ---- story pieces ---- */
+function oven(){
+  const w=300,h=272;
+  const dome='M10 190C10 70 70 10 150 10C230 10 290 70 290 190Z';
+  let br=''; for(let k=0;k<7;k++){ const rr2=40+k*20; br+=`M${150-rr2*1.4} 190A${rr2*1.4} ${rr2} 0 0 1 ${150+rr2*1.4} 190`; }
+  let joints=''; const r=rng(77); for(let i=0;i<40;i++){ const a=Math.PI+r()*Math.PI, k=50+Math.floor(r()*6)*20; joints+=`M${f(150+Math.cos(a)*k*1.4)} ${f(190+Math.sin(a)*k)}l${f(Math.cos(a)*18)} ${f(Math.sin(a)*13)}`; }
+  const base=rr(0,186,300,86,3);
+  let stones=''; for(let y=188;y<272;y+=21) for(let x=(y%2)*24;x<300;x+=48) stones+=rr(x+2,y+2,44,17,3);
+  const mouthO='M86 190V150Q86 100 150 100Q214 100 214 150V190Z';
+  const mouthI='M100 190V152Q100 116 150 116Q200 116 200 152V190Z';
+  const fire = `<g opacity=".8">${P('M106 190Q110 150 126 160Q124 130 146 120Q150 146 162 140Q176 150 168 128Q196 150 194 190Z','#e8733a')+P('M122 190Q124 166 140 170Q144 150 156 150Q160 166 172 164Q182 176 180 190Z',C.lamp)+P(ell(150,180,26,8),'#fff0c0','opacity=".8"')}</g>`;
+  const logs = rr(6,226,60,40,3);
+  let lg=''; [[20,240],[44,242],[30,256],[54,258]].forEach(([x,y])=>lg+=P(ell(x,y,10,9),'#d9b07a')+S(ell(x,y,5,4.5),C.woodD,1,.7));
+  return piece(w,h,[sheet(dome,C.brick,S(br,C.brickD,2,.7)+S(joints,C.brickD,1.6,.6)+P(ell(110,60,40,18),'#d98a64','opacity=".35"')),
+    sheet(base,'#cbb38e',P(stones,'#d8c4a0')+S(stones,'#a8916a',1,.6)),
+    sheet(mouthO,'#d8c4a0',S('M94 150Q96 106 150 106Q204 106 206 150',C.brickD,1.4,.4)), sheet(mouthI,'#4a2418',fire),
+    sheet(logs,'#5e3a26',G(lg))], dome+base); }
+function sacks(){ const w=124,h=116;
+  const a='M4 116Q0 60 18 40L10 26Q30 30 40 24L36 40Q62 60 58 116Z', b='M54 116Q50 66 70 50L62 36Q84 40 96 34L90 50Q122 66 118 116Z';
+  const pr=(x)=>T(x,92,14,'麵粉',C.berry,'opacity=".85"')+P(ell(x,72,10,10),'none','stroke="#b4463a" stroke-width="2" opacity=".7"')+S(`M${x-24} 100Q${x} 104 ${x+24} 100`,C.creamD,2,.9);
+  return piece(w,h,[sheet(a,'#e5d4b0',pr(30)+P(rr(14,34,30,6,2),C.woodD)),sheet(b,'#d8c49c',pr(88)+P(rr(66,46,30,6,2),C.woodD))], a+b); }
+function hedgehog(){ const w=150,h=196;
+  const peel='M118 196L128 40L134 40L126 196Z M106 40Q104 14 131 12Q158 14 156 40Z';
+  let sp='M18 176'; for(let i=0;i<=12;i++){ const a=Math.PI*1.05+i/12*Math.PI*.95, rO=72, rI=58; const cx=70, cy=128;
+    sp+=`L${f(cx+Math.cos(a)*rI)} ${f(cy+Math.sin(a)*rI*1.05)}L${f(cx+Math.cos(a+.13)*rO)} ${f(cy+Math.sin(a+.13)*rO*1.05)}`; }
+  sp+='L124 176Q120 196 70 196Q22 196 18 176Z';
+  const face='M20 118Q22 84 54 82Q80 84 86 110Q96 116 100 124Q94 132 82 134Q70 150 48 150Q22 148 20 118Z';
+  const apron='M34 150H106L112 196H28Z M44 150Q44 136 56 132L60 150Z M96 150Q96 136 84 132L80 150Z';
+  const hat='M34 86Q22 82 26 66Q28 52 44 56Q48 40 64 44Q78 36 86 50Q102 50 98 66Q100 80 86 86Z';
+  const arm='M98 150Q110 126 124 118Q132 120 128 130Q116 140 106 160Z';
+  const loaf=ell(132,26,18,9);
+  return piece(w,h,[sheet(peel,C.woodL,S('M116 22H146',C.woodD,1.4,.5)),sheet(loaf,C.golden,S('M124 24L130 30M134 20L140 26',C.butter,2.4,.9)),
+    sheet(sp,'#7b4a2c',S('M40 120L30 100M60 112L56 92M84 116L92 98M110 140L120 126',C.crustD,3,.5)),
+    sheet(face,'#e9c79a',P(ell(98,124,5,4),C.ink)+P(ell(64,106,3.2,3.6),C.ink)+P(ell(65,105,1,1),C.core)+P(ell(56,124,8,5),'#d98a7a','opacity=".7"')+S('M74 132Q82 136 90 130',C.ink,1.6,.7)),
+    sheet(apron,C.berry,P(rr(56,166,30,20,3),C.berryD)+S('M60 172H82',C.core,1.4,.6)+P(ell(70,152,4,4),C.gold)),
+    sheet(hat,C.cream,S('M40 74Q60 70 84 74',C.creamD,2,.8)+P(rr(38,76,50,10,3),C.creamD)),
+    sheet(arm,'#7b4a2c',P(ell(126,124,6,6),'#e9c79a'))], sp+peel+hat); }
+function table(){ const w=224,h=96;
+  const top=rr(0,40,224,14,3), legs='M14 54H28V96H14Z M196 54H210V96H196Z M28 66H196V72H28Z';
+  const dough='M60 42Q58 20 86 18Q112 20 112 42Z', pin='M126 36L190 22L194 32L130 46Z M118 38L128 36L130 44L120 46Z M190 22L200 20L202 28L193 31Z';
+  let fl=''; const r=rng(4); for(let i=0;i<20;i++) fl+=P(ell(10+r()*200,44+r()*6,2,1),C.core);
+  return piece(w,h,[sheet(legs,C.woodD,''),sheet(top,C.woodL,S('M6 47H218',C.wood,1.4,.6)+fl),sheet(dough,'#f3dfb4',P(ell(78,28,10,4),C.core,'opacity=".7"')),sheet(pin,C.wood,S('M140 38L180 29',C.woodL,2,.8))], top+legs+dough+pin); }
+/* ---- map pieces ---- */
+function miniShop(){ const w=96,h=112;
+  const body='M8 112V52H88V112Z', roof='M0 56L48 16L96 56Z', pole='M70 34V0H73V34Z', flag='M73 2H94L88 9L94 16H73Z';
+  return piece(w,h,[sheet(pole,C.woodD,''),sheet(flag,C.berry,''),sheet(roof,'#9c4a32',S('M14 50L48 22L82 50M24 44L72 44',C.brickD,2,.6)),
+    sheet(body,'#e6b86c',P(rr(14,60,36,26,2),C.glow)+P(rr(60,72,18,40,2),C.teal)+P(rr(10,52,44,8,2),C.berry)+S('M14 56H54',C.cream,3,.0)+T(48,106,0,'',C.ink))], body+roof); }
+function house(seed,wall,roofc){ const w=70,h=78, r=rng(seed);
+  const body='M6 78V36H64V78Z', roof=r()<.5?'M0 40L35 6L70 40Z':'M0 40L14 10H56L70 40Z';
+  return piece(w,h,[sheet(roof,roofc,S('M10 34H60M18 24H52',C.ink,1.2,.3)),sheet(body,wall,P(rr(14,46,14,14,2),C.glow)+P(rr(40,46,14,14,2),C.glow)+P(rr(28,60,14,18,2),C.woodD))], body+roof); }
+function tower(){ const w=74,h=196;
+  const body='M14 196V60H60V196Z', roof='M8 64L37 0L66 64Z', face=ell(37,90,17,17);
+  return piece(w,h,[sheet(body,'#d9c39a',S('M14 130H60M14 160H60',C.creamD,2,.8)+P(rr(28,160,18,36,8),C.woodD)+P(rr(30,124,14,20,6),C.glow)),
+    sheet(roof,C.teal,S('M22 50L37 12L52 50',C.tealD,2,.6)),sheet(face,C.cream,S('M37 90V78M37 90L46 94',C.ink,2.2,.9)+S(ell(37,90,13,13),C.ink,1,.3))], body+roof); }
+function busstop(){ const w=44,h=104; const pole='M20 104V30H24V104Z', sign=ell(22,22,20,20);
+  return piece(w,h,[sheet(pole,'#3f4a45',''),sheet(sign,C.teal,P(rr(10,14,24,14,3),C.cream)+P(ell(15,30,2.5,2.5),C.ink)+P(ell(29,30,2.5,2.5),C.ink)+P(rr(12,16,8,5,1),C.glow)+P(rr(23,16,8,5,1),C.glow))], pole+sign); }
+function bridge(){ const w=170,h=50; const d='M0 50V14H170V50H146Q144 24 85 24Q26 24 24 50Z';
+  let st=''; for(let x=4;x<170;x+=16) st+=`M${x} 14V4H${x+10}V14`;
+  return piece(w,h,[sheet(st,C.creamD,''),sheet(d,'#cdb791',S('M0 20H170',C.creamD,2,.8)+S('M30 46Q85 18 140 46',C.ink,1.2,.0))], d+st); }
+function tram(){ const w=130,h=70; const d='M6 62V18Q6 6 18 6H112Q124 6 124 18V62Z';
+  let wi=''; for(let i=0;i<5;i++) wi+=P(rr(14+i*21,16,16,18,2),C.glow);
+  return piece(w,h,[sheet(d,C.berry,G(wi)+P(rr(6,40,118,6,1),C.cream)+S('M60 6V0M60 0L80 -10',C.ink,2,.8)),sheet(ell(30,64,7,7)+ell(100,64,7,7),'#3f4a45','')], d); }
+function smallTree(seed,pal){ return tree(68,104,seed,pal); }
+function signpost(){ const w=150,h=150;
+  const post='M70 150V8H80V150Z', a='M10 30H120L138 46L120 62H10Z', b='M140 76H32L14 92L32 108H140Z';
+  return piece(w,h,[sheet(post,C.woodD,S('M75 20V140',C.wood,1.4,.6)),sheet(a,C.cream,T(68,53,17,'今日出爐 →',C.ink)),sheet(b,C.berry,T(80,99,17,'← 窯邊故事',C.core))], post+a+b); }
+function pennant(){ const w=60,h=124; const pole='M8 124V0H12V124Z', flag='M12 4H58L46 22L58 40H12Z';
+  return piece(w,h,[sheet(pole,C.woodD,''),sheet(flag,C.berry,T(32,28,15,'這裡',C.core))], pole+flag); }
+
+/* ============ building the DOM ============ */
+const shadowSvg=(w,h,d,vw,vh)=>{ const k=w/vw; return rasterBox(w,h,`<filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter><g filter="url(#b)"><g transform="scale(${k} ${h/vh})"><path d="${d}" fill="${C.sh}"/></g><ellipse cx="${w/2}" cy="${h-1}" rx="${w*.42}" ry="4" fill="#3a1e10" opacity=".7"/></g>`,14); };
+function pop(scene, pc, x, y, o={}){
+  const el=document.createElement('div'); el.className='pop'+(o.click?' click':''); el.style.left=x+'px'; el.style.top=y+'px';
+  if(o.lean) el.style.setProperty('--lean',o.lean+'deg');
+  const k=o.k||1, w=pc.w*k, h=pc.h*k;
+  let card;
+  if(pc.cross) card=`<div class="plane xa" style="width:${pc.w}px;height:${pc.h}px">${pc.svg}</div><div class="plane xb" style="width:${pc.w}px;height:${pc.h}px">${pc.svgB}</div>`;
+  else if(pc.html) card=pc.html;
+  else card=pc.svg;
+  if(k!==1) card=`<div class="plane" style="width:${pc.w}px;height:${pc.h}px;transform-origin:0 0;transform:scale(${k})">${card}</div>`;
+  el.innerHTML=(pc.sh && !o.noShadow?`<div class="sh" style="left:${-w/2}px;top:${-h}px;width:${w}px;height:${h}px">${shadowSvg(w,h,pc.sh,pc.w,pc.h)}</div>`:'')+
+    `<div class="card" style="left:${-w/2}px;top:${-h}px;width:${w}px;height:${h}px">${card}${o.extra||''}</div>`;
+  if(o.data) for(const kk in o.data) el.dataset[kk]=o.data[kk];
+  el._y=y; scene.appendChild(el); return el;
+}
+function lifeLayer(scene,x,y,w,h,html){ // a transparent standing plane for things that move above the page
+  return pop(scene,{w,h,html:`<div style="position:absolute;inset:0">${html}</div>`},x,y,{noShadow:true});
+}
+function makeFace(side){ const f=document.createElement('div'); f.className='face '+side; return f; }
+function printLayer(svgBody){ return rasterBox(620,800,svgBody,0,'print'); }
+
+/* ---------- ground prints ---------- */
+function grassPatch(cx,cy,rx,ry,seed,col){ return `<path d="${lobes(cx,cy,rx,ry,14,.12,seed)}" fill="${col}" opacity=".55"/><path d="${lobes(cx,cy,rx,ry,14,.12,seed)}" fill="none" stroke="#fbf3e2" stroke-width="3" stroke-dasharray="2 3" opacity=".6"/>`; }
+function ground1(){
+  let s=''; const r=rng(21);
+  s+=grassPatch(110,560,150,110,1,'#c7c08a')+grassPatch(520,600,140,120,2,'#c7c08a')+grassPatch(300,330,300,90,3,'#cfc38c')+grassPatch(560,380,90,70,4,'#c9bd84');
+  const lane='M372 480C380 540 330 570 300 620C270 670 320 730 290 830';
+  s+=`<path d="${lane}" stroke="#d8c39b" stroke-width="86" fill="none" stroke-linecap="round"/>`;
+  let cob=''; for(let t=0;t<1;t+=.028){ const y=480+t*340; const x= t<.4? 372+Math.sin(t*6)*-30 : 300+Math.sin(t*9)*12; for(let k=-2;k<=2;k++){ cob+=rr(x+k*15-6+r()*4,y+r()*4,12,9,4); } }
+  s+=`<path d="${cob}" fill="#c9b18a" stroke="#a48b66" stroke-width="1" opacity=".75"/>`;
+  let fl=''; for(let i=0;i<40;i++){ const x=r()*620,y=360+r()*440; if(Math.abs(x-330)<70) continue; fl+=`<circle cx="${f(x)}" cy="${f(y)}" r="2.2" fill="${i%3?'#b4463a':'#f3dfa8'}" opacity=".7"/>`; }
+  let lv=''; for(let i=0;i<22;i++){ lv+=`<path d="${leaf(r()*620,300+r()*500,12,4,r()*6)}" fill="${i%2?'#d08a3c':'#bf5b34'}" opacity=".75"/>`; }
+  return s+fl+lv;
+}
+function ground2(){
+  let s=''; let t='';
+  for(let i=0;i<14;i++) for(let j=0;j<20;j++){ if((i+j)%2) continue; const x=i*48-24+(j%2)*0, y=320+j*26; t+=`M${x} ${y}h48v26h-48Z`; }
+  s+=`<path d="${t}" fill="#d9b48c" opacity=".55"/>`;
+  s+=`<path d="${lobes(310,620,230,140,16,.06,5)}" fill="#c98a6a" opacity=".45"/><path d="${lobes(310,620,200,118,16,.06,5)}" fill="none" stroke="#fbf3e2" stroke-width="2.5" stroke-dasharray="6 5" opacity=".7"/>`;
+  [[110,480],[300,480],[480,480],[170,610],[400,610],[100,740],[310,740]].forEach(([x,y])=>s+=`<ellipse cx="${x}" cy="${y-4}" rx="80" ry="16" fill="#a3714a" opacity=".55"/><ellipse cx="${x}" cy="${y-6}" rx="72" ry="11" fill="#c4946a" opacity=".6"/>`);
+  return s;
+}
+function ground3(){
+  let s=''; const r=rng(8); let st='';
+  for(let i=0;i<46;i++){ const x=r()*640-10, y=300+r()*500; st+=lobes(x,y,22+r()*14,14+r()*8,7,.05,i)+' '; }
+  s+=`<path d="${st}" fill="#d6c09a" stroke="#b39d77" stroke-width="1.2" opacity=".6"/>`;
+  s+=`<ellipse cx="300" cy="460" rx="190" ry="60" fill="#c98a5a" opacity=".25"/>`;
+  let fl=''; for(let i=0;i<50;i++) fl+=`<circle cx="${f(180+r()*260)}" cy="${f(640+r()*120)}" r="${f(1+r()*2)}" fill="#fbf3e2" opacity=".8"/>`;
+  return s+fl;
+}
+function ground4(){
+  let s='';
+  s+=`<path d="${lobes(140,360,120,80,12,.12,4)}" fill="#bcc08e" opacity=".7"/><path d="${lobes(520,700,120,90,12,.12,6)}" fill="#bcc08e" opacity=".7"/>`;
+  s+=`<path d="M-20 560C120 520 200 640 330 610C460 580 520 660 660 640" stroke="#9fbcb3" stroke-width="54" fill="none"/>`;
+  s+=`<path d="M10 560C80 548 120 580 160 590M380 600C430 592 470 620 520 632" stroke="#fbf3e2" stroke-width="2.4" fill="none" stroke-dasharray="10 8" opacity=".8"/>`;
+  const roads='M330 820V280M-20 460H660M330 460C420 470 470 380 640 360M120 820C140 700 260 640 330 610';
+  s+=`<path d="${roads}" stroke="#4a2e22" stroke-width="34" fill="none" opacity=".55"/><path d="${roads}" stroke="#dcc49c" stroke-width="30" fill="none"/><path d="${roads}" stroke="#4a2e22" stroke-width="1.6" fill="none" stroke-dasharray="8 9" opacity=".5"/>`;
+  s+=`<path d="M-20 700H660" stroke="#8e7a5e" stroke-width="4" stroke-dasharray="2 10" fill="none" opacity=".7"/><path d="M-20 694H660M-20 706H660" stroke="#8e7a5e" stroke-width="1.5" fill="none" opacity=".7"/>`;
+  const lab=(x,y,t,rot=0)=>`<text x="${x}" y="${y}" transform="rotate(${rot} ${x} ${y})" font-size="15" fill="#4a2e22" opacity=".8" font-style="italic" font-family="'Noto Serif TC',Georgia,serif" text-anchor="middle" letter-spacing="2">${t}</text>`;
+  s+=lab(500,452,'栗子坡路')+lab(352,330,'鐘樓街',90)+lab(90,588,'小溪',-8)+lab(560,690,'山城電車')+lab(140,370,'松鼠公園');
+  // compass
+  s+=`<g transform="translate(560 330)" opacity=".8"><circle r="22" fill="none" stroke="#4a2e22" stroke-width="1.2"/><path d="M0 -20L5 0L0 20L-5 0Z" fill="#4a2e22"/><path d="M0 -20L5 0H-5Z" fill="#b4463a"/><text y="-26" font-size="12" text-anchor="middle" fill="#4a2e22">N</text></g>`;
+  return s;
+}
+
+/* ---------- copy (left page text) ---------- */
+const MENU=[
+  ['croissant','栗子奶油可頌','三天熟成的發酵奶油，一層一層，咬下去會沙沙響。','85'],
+  ['boule','石磨鄉村酸種','老麵「小栗」養了十二年，外皮脆、裡面濕潤帶微酸。','160'],
+  ['tart','蒙布朗栗子塔','整顆糖漬栗子蓋在栗子泥小山上，秋天限定。','120'],
+  ['cinnamon','肉桂蜂蜜捲','捲進龍眼蜂蜜與錫蘭肉桂，淋上一條條糖霜。','70'],
+  ['melonpan','窯烤菠蘿','酥皮烤出格子紋，撒一點粗糖，配牛奶剛好。','45'],
+  ['baguettes','長棍麵包','每天三爐，下午四點那爐最搶手。','65'],
+  ['redbean','芝麻紅豆麵包','自己熬的紅豆餡，甜度只有一半。','50'],
+];
+const COPY=[
+`<div class="kicker">Chestnut Oven Bakery · 第一章</div>
+<h1>栗子窯烘焙坊</h1><div class="rule"></div>
+<p class="drop">從前從前，栗子坡下有一間小小的烘焙坊。天還沒亮，煙囪就先醒了；麵包的香味沿著石板路，一路跑到每一扇窗前。</p>
+<p>我們用石磨麵粉、天然老麵和慢慢的等待做麵包。翻開這本書，看看今天出爐了什麼。</p>
+<div class="btns"><button class="btn primary" data-go="1">翻到今日出爐 →</button><button class="btn" data-action="book">預訂明天的麵包</button></div>
+<p class="note" style="margin-top:20px">每天清晨 6:30 開門 · 週一公休</p>`,
+`<div class="kicker">Fresh from the Oven · 第二章</div>
+<h2>今日出爐</h2><div class="rule"></div>
+<ul class="menu">${MENU.map(m=>`<li tabindex="0" data-item="${m[0]}"><b>${m[1]}</b><i>NT$ ${m[3]}</i><span>${m[2]}</span></li>`).join('')}</ul>
+<p class="note">點一下書上的麵包，或點這張清單。</p>`,
+`<div class="kicker">By the Oven · 第三章</div>
+<h2>窯邊的故事</h2><div class="rule"></div>
+<p class="drop">很久以前，栗子坡上住著一隻怕冷的刺蝟，叫做阿栗。每年秋天，她把撿來的栗子烤得香香的，分給路過的旅人取暖。</p>
+<p>後來旅人越來越多，阿栗就在坡下砌了一座磚窯。第一爐麵包出爐的那個清晨，整條街的窗戶都打開了。</p>
+<p>現在我們還是每天四點起床生火。早一點來，還聽得到窯裡劈啪作響。</p>
+<div class="vals">
+ <div><svg width="54" height="46" viewBox="0 0 54 46"><path d="M8 44C6 18 18 4 27 4C36 4 48 18 46 44Z" fill="#b9733d" stroke="#4a2e22" stroke-width="1.6"/><path d="M18 20Q27 30 38 18" stroke="#eed09a" stroke-width="4" fill="none"/></svg>天然老麵<br>慢慢發酵</div>
+ <div><svg width="54" height="46" viewBox="0 0 54 46"><path d="M12 40Q10 16 27 10Q44 16 42 40Z" fill="#7a3a20" stroke="#4a2e22" stroke-width="1.6"/><ellipse cx="27" cy="38" rx="15" ry="5" fill="#f0d49a"/><path d="M27 10L27 3" stroke="#4a2e22" stroke-width="2"/></svg>在地栗子<br>與小麥</div>
+ <div><svg width="54" height="46" viewBox="0 0 54 46"><path d="M8 42L14 14H40L46 42Z" fill="#b4463a" stroke="#4a2e22" stroke-width="1.6"/><path d="M18 14Q18 4 27 4Q36 4 36 14" fill="none" stroke="#4a2e22" stroke-width="2"/><path d="M20 26L25 32L35 22" stroke="#fbf3e2" stroke-width="3" fill="none"/></svg>當天賣完<br>不隔夜</div>
+</div>
+<p class="sign">—— 阿栗與窯邊的夥伴們</p>`,
+`<div class="kicker">Come Visit · 第四章</div>
+<h2>來店裡坐坐</h2><div class="rule"></div>
+<table class="hours"><tr><td>週二 — 週五</td><td>06:30 – 18:00</td></tr><tr><td>週六 — 週日</td><td>06:30 – 15:00</td></tr><tr><td>週一</td><td>阿栗去撿栗子（公休）</td></tr></table>
+<p>栗子坡路 12 號，鐘樓街口往下走，過了小溪就是。搭山城電車在「栗子坡站」下車，聞著香味走兩分鐘。</p>
+<div class="btns"><button class="btn primary" data-action="book">預訂明天的麵包</button><button class="btn" data-go="0">回到第一頁</button></div>
+<p class="note" style="margin-top:18px">栗子窯是虛構的烘焙店；這頁是「立體故事書」風格的網頁示範。</p>`
+];
+
+/* ---------- spreads ---------- */
+function buildSpread(i){
+  const Lf=makeFace('l'), Rf=makeFace('r');
+  const ls=document.createElement('div'); ls.className='scene';
+  const rs=document.createElement('div'); rs.className='scene';
+  Lf.innerHTML=`<div class="copy">${COPY[i]}</div><div class="folio">— ${i*2+1} —</div>`; Lf.appendChild(ls);
+  Rf.innerHTML=`<div class="folio">— ${i*2+2} —</div>`; Rf.appendChild(rs);
+  const R=(x,y)=>[x,y];
+  if(i===0){
+    rs.insertAdjacentHTML('beforebegin', printLayer(ground1()));
+    pop(rs,hill(600,170,3,'#d8c189','#c2a96e','#e6d29c'),310,200,{noShadow:true});
+    pop(rs,hill(600,150,8,'#c9b06f','#b19656','#dcc483'),310,250,{noShadow:true});
+    pop(rs,tree(150,200,11,TREE_B),470,300);
+    pop(rs,tree(120,170,12,TREE_C),90,320);
+    pop(rs,chimney(316),375,405);
+    pop(rs,shop(),310,470,{click:true,data:{go:'1'}});
+    const smoke=[0,1,2,3].map(k=>`<div class="puff" style="left:${8}px;top:${150}px;animation-delay:${-k*1.5}s">${puffSvg(k+3,.9)}</div>`).join('');
+    lifeLayer(rs,393,404,80,520,smoke);
+    pop(rs,fence(1),70,420); pop(rs,fence(2),530,455);
+    pop(rs,bush(96,56,5,BUSH_O),150,474); pop(rs,bush(90,52,6,BUSH_S,C.berry),470,478);
+    pop(rs,mailbox(),120,500);
+    pop(rs,pot(3,C.berry),352,490); pop(rs,pot(4,C.butter),430,492);
+    pop(rs,cat(),398,508);
+    pop(rs,tree(190,280,21,TREE_A),95,560);
+    pop(rs,lamp(),468,560);
+    pop(rs,tree(140,220,23,TREE_C),548,540);
+    pop(rs,chalkboard(),215,590);
+    pop(rs,crate(2),440,620);
+    pop(rs,bench(),510,660);
+    pop(rs,cart(),130,690);
+    pop(rs,bush(120,66,9,BUSH_S,C.cream),420,712);
+    pop(rs,bush(210,114,7,BUSH_S,C.berry),112,800);
+    pop(rs,bush(210,116,8,BUSH_O),505,808);
+    lifeLayer(rs,310,330,620,330,`<div class="bird" style="top:40px">${birdSvg()}</div>`);
+    // left page: little pop-ups under the text
+    pop(ls,wheat(2),80,760); pop(ls,wheat(5),128,772,{lean:-8});
+    pop(ls,signpost(),300,770,{click:true,data:{go:'1'}}); pop(ls,cart(),470,756); pop(ls,crate(7),560,786); pop(ls,bush(110,56,14,BUSH_O),200,790);
+  }
+  if(i===1){
+    rs.insertAdjacentHTML('beforebegin', printLayer(ground2()));
+    pop(rs,hutch(),310,330);
+    const items={baguettes:[baguettes(),110,480],boule:[boule(),300,480],melonpan:[melonpan(),480,480],croissant:[croissant(),170,610],tart:[tart(),400,610],cinnamon:[cinnamon(),100,740],redbean:[redbean(),310,740]};
+    for(const k in items){ const [pc,x,y]=items[k]; pop(rs,pc,x,y,{click:true,k:1.3,data:{item:k}});
+      const m=MENU.find(mm=>mm[0]===k); pop(rs,tag('$'+m[3]),x+(pc.w*.65+16),y+14); }
+    pop(rs,register(),520,745); pop(rs,jar(),570,615);
+    pop(rs,pot(6,C.cream),40,410);
+    const steam=(n)=>[0,1,2].map(k=>`<div class="steam" style="left:${20+k*26}px;top:110px;opacity:.75;animation-delay:${-k*1.4-n}s">${puffSvg(k+n,.8)}</div>`).join('');
+    lifeLayer(rs,170,560,110,170,steam(1)); lifeLayer(rs,300,420,110,170,steam(2)); lifeLayer(rs,310,690,110,170,steam(3));
+    pop(ls,wheat(9),560,778); pop(ls,pot(8,C.berry),70,786);
+  }
+  if(i===2){
+    rs.insertAdjacentHTML('beforebegin', printLayer(ground3()));
+    pop(rs,chimney(330),300,372);
+    lifeLayer(rs,318,372,80,470,[0,1,2,3].map(k=>`<div class="puff" style="left:8px;top:150px;animation-delay:${-k*1.5}s">${puffSvg(k+11,.9)}</div>`).join(''));
+    pop(rs,wheat(3),80,400); pop(rs,wheat(4),545,380,{lean:6});
+    pop(rs,oven(),300,450,{extra:`<svg class="flick" width="300" height="272" viewBox="0 0 300 272" style="position:absolute;left:0;top:0;pointer-events:none"><path d="M122 190Q124 160 140 166Q144 144 156 146Q160 162 172 160Q184 174 182 190Z" fill="#ffd27a" opacity=".9"/><ellipse cx="150" cy="182" rx="30" ry="8" fill="#fff0c0" opacity=".8"/></svg>`});
+    const emb=[0,1,2,3,4].map(k=>`<div class="ember" style="left:${30+k*12}px;top:160px;--ex:${(k-2)*14}px;animation-delay:${-k*.5}s"><svg width="8" height="8" viewBox="0 0 8 8"><path d="M4 0L8 4L4 8L0 4Z" fill="${k%2?'#ffc45a':'#e8733a'}"/></svg></div>`).join('');
+    lifeLayer(rs,300,452,100,180,emb);
+    pop(rs,bush(70,40,3,BUSH_O),490,470);
+    pop(rs,sacks(),110,580,{k:1.3}); pop(rs,crate(5),540,560,{k:1.2});
+    pop(rs,hedgehog(),430,700,{click:true,k:1.45});
+    pop(rs,table(),220,740,{k:1.3});
+    pop(rs,cat(),70,710,{k:1.2});
+    pop(rs,bush(190,100,12,BUSH_S,C.cream),510,812);
+    pop(ls,tree(150,230,41,TREE_A),110,770); pop(ls,bush(120,62,19,BUSH_O),250,790); pop(ls,crate(9),370,770); pop(ls,wheat(11),550,780); pop(ls,pot(12,C.berry),460,790);
+  }
+  if(i===3){
+    rs.insertAdjacentHTML('beforebegin', printLayer(ground4()));
+    pop(rs,tower(),350,290);
+    pop(rs,house(1,'#e2cfa2','#5e8c88'),210,380); pop(rs,house(2,'#d9a074','#8a3f2b'),460,390); pop(rs,house(3,'#cfd0a4','#a8402f'),560,520);
+    pop(rs,house(4,'#e6c784','#456e6b'),60,470);
+    pop(rs,smallTree(31,TREE_A),120,330); pop(rs,smallTree(32,TREE_B),180,410); pop(rs,smallTree(33,TREE_C),90,400); pop(rs,smallTree(34,TREE_A),520,440);
+    pop(rs,miniShop(),250,520,{click:true});
+    pop(rs,pennant(),310,540);
+    pop(rs,busstop(),400,500);
+    pop(rs,bridge(),240,626);
+    pop(rs,smallTree(35,TREE_C),470,600); pop(rs,smallTree(36,TREE_B),40,650);
+    pop(rs,tram(),420,706).classList.add('tram');
+    pop(rs,bush(180,96,15,BUSH_O),100,810); pop(rs,bush(160,90,16,BUSH_S,C.berry),530,812);
+    lifeLayer(rs,310,300,620,300,`<div class="bird" style="top:60px;animation-delay:-6s">${birdSvg()}</div>`);
+    pop(ls,tree(130,200,51,TREE_C),90,760); pop(ls,busstop(),210,770,{k:1.3}); pop(ls,signpost(),360,780); pop(ls,bush(120,60,18,BUSH_S,C.butter),530,786); pop(ls,wheat(13),590,770);
+  }
+  // stacking: nearer pieces lie on top when folded; rise nearest first
+  for(const sc of [ls,rs]){ const ps=[...sc.children].filter(e=>e.classList.contains('pop')).sort((a,b)=>a._y-b._y);
+    ps.forEach((p,k)=>p.style.setProperty('--z',(0.6+k*0.35).toFixed(2)+'px'));
+    ps.slice().reverse().forEach((p,k)=>{ p.style.setProperty('--d',(0.05+k*0.06).toFixed(2)+'s'); p.style.setProperty('--dd',(k*0.025).toFixed(3)+'s'); }); }
+  return {L:Lf,R:Rf};
+}
+function birdSvg(){ return `<svg width="46" height="30" viewBox="-23 -16 46 30" style="overflow:visible">
+  <g class="wing"><path d="M-2 -2Q-14 -16 -22 -8Q-12 -6 -4 2Z" fill="${C.tealD}" stroke="${C.ink}" stroke-width="1"/></g>
+  <path d="M-14 4Q-4 -6 10 -2L18 -4L14 2Q6 10 -14 4Z" fill="${C.teal}" stroke="${C.ink}" stroke-width="1.2"/><circle cx="10" cy="-1" r="1.3" fill="${C.ink}"/>
+  <g class="wing"><path d="M2 -2Q10 -16 18 -10Q10 -6 4 2Z" fill="#6f9c98" stroke="${C.ink}" stroke-width="1"/></g></svg>`; }
+
+/* ---------- fibre ---------- */
+function makeFibre(size, base){
+  const c=document.createElement('canvas'); c.width=c.height=size; const g=c.getContext('2d'), r=rng(7);
+  if(base){ g.fillStyle=base; g.fillRect(0,0,size,size); }
+  for(let i=0;i<40;i++){ const x=r()*size,y=r()*size,rad=10+r()*30; const gr=g.createRadialGradient(x,y,0,x,y,rad);
+    const lt=r()<.5; gr.addColorStop(0, lt?'rgba(251,246,234,.10)':'rgba(170,130,80,.07)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(x-rad,y-rad,rad*2,rad*2); }
+  const n=size*size/260;
+  for(let i=0;i<n;i++){ const x=r()*size,y=r()*size,l=2+r()*7,a=r()*Math.PI*2,lt=r()<.55;
+    g.strokeStyle= lt?`rgba(253,249,240,${.15+r()*.3})`:`rgba(150,112,70,${.08+r()*.16})`; g.lineWidth=.4+r()*.6;
+    for(const ox of [-size,0,size]) for(const oy of [-size,0,size]){ g.beginPath(); g.moveTo(x+ox,y+oy); g.quadraticCurveTo(x+ox+Math.cos(a+.5)*l*.5,y+oy+Math.sin(a+.5)*l*.5,x+ox+Math.cos(a)*l,y+oy+Math.sin(a)*l); g.stroke(); } }
+  for(let i=0;i<n/3;i++){ g.fillStyle=`rgba(110,80,50,${.05+r()*.12})`; g.fillRect(r()*size,r()*size,1,1); }
+  return c.toDataURL();
+}
+const FIB=makeFibre(180);
+document.getElementById('fibimg').setAttribute('href',FIB);
+document.documentElement.style.setProperty('--paper',"u"+"rl("+FIB+")");
+
+/* ---------- state, page turns ---------- */
+const book=document.getElementById('book'), PL=document.getElementById('pl'), PR=document.getElementById('pr'), mcopy=document.getElementById('mcopy');
+const spreads=[0,1,2,3].map(buildSpread);
+const DEFS=`<defs><pattern id="fib" patternUnits="userSpaceOnUse" width="180" height="180"><image width="180" height="180" href="${FIB}"/></pattern>${document.querySelector('svg defs').innerHTML.replace(/<pattern[\s\S]*?<\/pattern>/,'')}</defs>`;
+async function paint(root){
+  const cs=[...root.querySelectorAll('canvas[data-r]')].filter(c=>!c._done);
+  for(const c of cs){ c._done=true; const R=RAST[+c.dataset.r]; const img=new Image();
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(R.svg.replace('__DEFS__',DEFS));
+    try{ await img.decode(); }catch(e){ (window.__bad=window.__bad||[]).push(+c.dataset.r); continue; }
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height); }
+}
+let cur=0, busy=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function show(i){ PL.replaceChildren(spreads[i].L); PR.replaceChildren(spreads[i].R); mcopy.innerHTML=`<div class="copy">${COPY[i]}</div>`; markTabs(i); }
+function rise(i,on){ for(const f of [spreads[i].L,spreads[i].R]) f.querySelectorAll(':scope > .scene > .pop').forEach(p=>p.classList.toggle('up',on)); }
+function markTabs(i){ document.querySelectorAll('.tab').forEach((t,k)=>t.setAttribute('aria-current',k===i?'true':'false'));
+  document.getElementById('prev').disabled=i===0; document.getElementById('next').disabled=i===3; }
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function cloneFace(face,cls){ const c=face.cloneNode(true); c.classList.add(cls); c.querySelectorAll('.pop').forEach(p=>p.classList.remove('up')); c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  const a=face.querySelectorAll('canvas'), b=c.querySelectorAll('canvas'); b.forEach((d,k)=>{ try{ d.getContext('2d').drawImage(a[k],0,0);}catch(e){} }); return c; }
+async function go(j){
+  if(busy||j===cur||j<0||j>3) return; busy=true; hideHint();
+  const i=cur, fwd=j>i;
+  rise(i,false); if(!reduce) await sleep(650);
+  if(reduce){ show(j); cur=j; rise(j,true); busy=false; return; }
+  const leaf=document.createElement('div'); leaf.className='leaf';
+  if(fwd){
+    leaf.append(cloneFace(spreads[i].R,'front'), cloneFace(spreads[j].L,'back'));
+    PR.replaceChildren(spreads[j].R); leaf.style.setProperty('--r','0deg'); book.appendChild(leaf);
+    leaf.getBoundingClientRect(); leaf.style.transition='transform .95s cubic-bezier(.45,.05,.35,1)'; leaf.style.setProperty('--r','-180deg');
+    await sleep(980); PL.replaceChildren(spreads[j].L);
+  } else {
+    leaf.append(cloneFace(spreads[j].R,'front'), cloneFace(spreads[i].L,'back'));
+    PL.replaceChildren(spreads[j].L); leaf.style.setProperty('--r','-180deg'); book.appendChild(leaf);
+    leaf.getBoundingClientRect(); leaf.style.transition='transform .95s cubic-bezier(.45,.05,.35,1)'; leaf.style.setProperty('--r','0deg');
+    await sleep(980); PR.replaceChildren(spreads[j].R);
+  }
+  leaf.remove(); cur=j; mcopy.innerHTML=`<div class="copy">${COPY[j]}</div>`; markTabs(j);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>rise(j,true)));
+  await sleep(400); busy=false;
+}
+/* ---------- fit to window ---------- */
+let single=false;
+function fit(){
+  const vw=innerWidth, vp=document.getElementById('vp'), vh=vp.clientHeight;
+  single = vw<=760 || vw/innerHeight<=1;
+  book.style.setProperty('--tx', single?'-310px':'0px');
+  const bw= single? 680 : 1320, bh= single? 860 : 800;
+  const s=Math.min(vw*.94/bw, vh*.97/bh);
+  book.style.setProperty('--s', s.toFixed(4));
+  book.style.setProperty('--ty', (single? vh*.0 : -vh*.03).toFixed(1)+'px');
+  PL.style.visibility = single?'hidden':'visible';
+}
+addEventListener('resize',fit); fit();
+/* ---------- interactions ---------- */
+function hop(el){ el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); }
+function lightItem(k){ document.querySelectorAll('.menu li').forEach(li=>li.classList.toggle('lit',li.dataset.item===k)); }
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g && !g.classList.contains('pop')){ go(+g.dataset.go); return; }
+  const a=e.target.closest('[data-action]'); if(a){ if(a.dataset.action==='book') openSheet(); if(a.dataset.action==='close') closeSheet(); return; }
+  const li=e.target.closest('.menu li'); if(li){ const k=li.dataset.item; lightItem(k); const p=spreads[1].R.querySelector(`.pop[data-item="${k}"]`); if(p) hop(p); return; }
+  const p=e.target.closest('.pop.click'); if(p && p.classList.contains('up')){ hop(p); if(p.dataset.item) lightItem(p.dataset.item); if(p.dataset.go) setTimeout(()=>go(+p.dataset.go),700); return; }
+});
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('sheet').classList.contains('open')){ if(e.key==='Escape') closeSheet(); return; }
+  if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1);
+  if(e.key==='Enter' && e.target.matches('.menu li')) e.target.click();
+});
+document.getElementById('prev').onclick=()=>go(cur-1); document.getElementById('next').onclick=()=>go(cur+1);
+let tx0=null; document.getElementById('vp').addEventListener('touchstart',e=>{tx0=e.touches[0].clientX},{passive:true});
+document.getElementById('vp').addEventListener('touchend',e=>{ if(tx0==null) return; const dx=e.changedTouches[0].clientX-tx0; if(Math.abs(dx)>50) go(cur+(dx<0?1:-1)); tx0=null; });
+function hideHint(){ document.getElementById('hint').classList.add('gone'); }
+/* ---------- booking sheet ---------- */
+document.getElementById('bk-items').innerHTML=MENU.map(m=>`<label><input type="checkbox" value="${m[1]}"> ${m[1]}</label>`).join('');
+function openSheet(){ const s=document.getElementById('sheet'); s.classList.remove('sent'); s.classList.add('open'); document.getElementById('veil').classList.add('open'); setTimeout(()=>document.getElementById('bk-name').focus(),300); }
+function closeSheet(){ document.getElementById('sheet').classList.remove('open'); document.getElementById('veil').classList.remove('open'); }
+document.getElementById('veil').onclick=closeSheet;
+document.getElementById('bkform').addEventListener('submit',e=>{ e.preventDefault(); document.getElementById('bk-who').textContent=document.getElementById('bk-name').value.trim()||'朋友'; document.getElementById('sheet').classList.add('sent'); });
+/* ---------- autumn leaves drifting past the book ---------- */
+document.getElementById('sky').innerHTML=[0,1,2,3,4].map(k=>`<div class="fall" style="left:${12+k*19}%;animation-delay:${-k*3.1}s;animation-duration:${13+k%3*3}s">${leafSvg([C.leafR,C.leafO,C.leafY][k%3],1.3)}</div>`).join('');
+/* ---------- open ---------- */
+const params=new URLSearchParams(location.search);
+const start=Math.max(0,Math.min(3,+(params.get('p')||0)));
+cur=start; show(start);
+if(params.has('capture')) document.getElementById('hint').style.display='none';
+(async()=>{ await paint(spreads[start].L); await paint(spreads[start].R); document.body.classList.add('ready');
+  setTimeout(()=>rise(start,true), reduce?0:250);
+  for(const sp of spreads){ await paint(sp.R); await paint(sp.L); } })();
+</script>
+</body>
+</html>
