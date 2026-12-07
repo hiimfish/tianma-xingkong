@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>東石港・那晚的煙火｜天馬行空</title>
+<style>
+  :root { --ink: #1e1820; --cream: #f3e8d2; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100dvh; }
+  body {
+    font-family: "Noto Serif TC", "Songti TC", Georgia, serif; color: var(--cream);
+    background: radial-gradient(120% 80% at 50% 0%, #2a3a72 0%, #18234a 45%, #0c1430 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    padding: 56px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  h1 { margin: 0; font-size: clamp(22px, 4vw, 32px); letter-spacing: .14em; font-weight: 600; text-shadow: 0 2px 8px rgba(255,200,106,.25); }
+  p.sub { margin: 0; font-size: 14px; color: #d8cfe8; letter-spacing: .05em; text-align: center; max-width: 36em; line-height: 1.7; }
+  .frame {
+    position: relative; width: min(1100px, 94vw); aspect-ratio: 16 / 9; max-height: 72dvh;
+    border-radius: 12px; overflow: hidden; background: #0c1430;
+    box-shadow: 0 2px 0 #f3e8d2 inset, 0 18px 40px rgba(0,0,10,.55), 0 4px 10px rgba(0,0,10,.4);
+  }
+  video { width: 100%; height: 100%; display: block; object-fit: contain; background: #0c1430; }
+  .controls { display: flex; gap: 10px; }
+  button {
+    font: inherit; font-size: 14px; letter-spacing: .08em; color: var(--ink); cursor: pointer;
+    background: var(--cream); border: 0; border-radius: 999px; padding: 8px 18px;
+    box-shadow: 0 2px 0 #c9b48e, 0 4px 10px rgba(0,0,20,.35);
+  }
+  button:active { transform: translateY(1px); box-shadow: 0 1px 0 #c9b48e; }
+</style>
+</head>
+<body>
+  <a class="tianma-back" href="../" style="position:fixed;top:12px;left:12px;z-index:2147483647;font:14px/1.4 system-ui,sans-serif;color:#2b2620;background:rgba(255,250,240,.8);padding:4px 10px;border-radius:999px;text-decoration:none;opacity:.85">← 天馬行空</a>
+  <h1>東石港・那晚的煙火</h1>
+  <div class="frame">
+    <video id="v" src="./dongshi-fireworks.mp4" poster="./cover.jpg" autoplay muted playsinline></video>
+  </div>
+  <div class="controls">
+    <button id="replay">↺ 從頭播放</button>
+    <button id="sound">🔇 開啟聲音</button>
+  </div>
+  <p class="sub">60 秒紙雕立體書短片。黃昏的東石漁港從紙面立起，兩個人坐在堤防上看海。<br>紙做的煙火一朵朵在海上綻開，壓軸的超大煙火過後，一切慢慢摺起，只剩海面和港口。</p>
+<script>
+  const v = document.getElementById('v'), s = document.getElementById('sound');
+  document.getElementById('replay').onclick = () => { v.currentTime = 0; v.play(); };
+  s.onclick = () => { v.muted = !v.muted; if (!v.muted) v.play(); s.textContent = v.muted ? '🔇 開啟聲音' : '🔊 關閉聲音'; };
+</script>
+</body>
+</html>
