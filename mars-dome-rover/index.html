@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>火星穹頂・剖面探勘｜天馬行空</title>
+<meta name="claude:search" content="A playable pop-up papercraft diorama of a Mars base at blue dusk. Press a button to open a landing pod and unfold a paper rover, then drive it with the keys or an on-screen stick to four survey sites. The geodesic dome folds open like a pop-up book page to show the crew inside. Cut-paper miniature, tilt-shift look, made with three.js.">
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #cf9f88; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .paper { font: 600 15px/1 'Noto Sans TC', system-ui, sans-serif; letter-spacing: .08em; color: #3a1d1a; background: #f3e6d0;
+           border: 2px solid #3a1d1a; border-radius: 6px; box-shadow: 3px 4px 0 rgba(70,30,60,.5); }
+  button.paper { padding: 11px 20px; white-space: nowrap; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+  button.paper:hover { transform: translate(-1px,-1px); box-shadow: 4px 5px 0 rgba(70,30,60,.5); }
+  button.paper:active { transform: translate(2px,3px); box-shadow: 1px 1px 0 rgba(70,30,60,.5); }
+  button[hidden] { display: none; }
+  .ui { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 9px; z-index: 10; }
+  .row { display: flex; gap: 12px; }
+  #deploy { background: #2f7f82; color: #fff6e6; }
+  .hint { font: italic 14px/1.35 Georgia, 'Noto Serif TC', serif; color: #fff4ea; opacity: .92; letter-spacing: .03em; pointer-events: none; text-shadow: 0 1px 3px #4a2440; text-align: center; padding: 0 12px; }
+  .title { position: fixed; left: 22px; top: 18px; font: 700 20px/1.25 'Noto Serif TC', Georgia, serif; color: #fff4ea; text-shadow: 0 1px 4px #4a2440; letter-spacing: .1em; pointer-events: none; }
+  .title small { display: block; font-weight: 400; font-size: 12px; letter-spacing: .2em; opacity: .85; }
+  .back { position: fixed; right: 18px; top: 16px; z-index: 10; padding: 8px 12px; font-size: 14px; text-decoration: none; }
+  .panel { position: fixed; right: 18px; top: 62px; z-index: 10; padding: 10px 12px; font-size: 13px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+  .panel b { font-size: 18px; letter-spacing: .04em; }
+  #dots { display: flex; gap: 6px; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px dashed #b07a3a; display: grid; place-items: center; font-size: 11px; color: #9a7a5a; }
+  .dot.on { background: #e2a73c; border: 2px solid #3a1d1a; color: #3a1d1a; }
+  #toast { position: fixed; left: 50%; top: 70px; transform: translate(-50%, -12px) rotate(-1.5deg); opacity: 0; transition: opacity .35s, transform .35s; z-index: 11; padding: 10px 18px; pointer-events: none; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0) rotate(-1.5deg); }
+  #stick { position: fixed; left: 26px; bottom: 26px; width: 120px; height: 120px; border-radius: 50%; z-index: 10; display: none; touch-action: none;
+           background: rgba(243,230,208,.55); border: 2px solid rgba(58,29,26,.7); }
+  #knob { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: #f3e6d0; border: 2px solid #3a1d1a; box-shadow: 2px 3px 0 rgba(70,30,60,.5); }
+  @media (pointer: coarse) { #stick { display: block; } .ui { left: auto; right: 14px; transform: none; align-items: flex-end; } .hint { display: none; } }
+  @media (max-width: 640px) { .title { font-size: 16px; } .panel { top: 56px; } }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "papercraft/": "./" } }</script>
+</head>
+<body>
+<a class="back paper" href="../">← 天馬行空</a>
+<div class="title">希望穹頂・剖面探勘<small>HOPE DOME · 紙模型火星黃昏</small></div>
+<div class="panel paper"><span>採樣 <b id="count">0 / 4</b></span><div id="dots"></div></div>
+<div id="toast" class="paper"></div>
+<div class="ui">
+  <div class="row">
+    <button id="deploy" class="paper" type="button">▶ 彈出探測車</button>
+    <button id="dome" class="paper" type="button">剖開穹頂</button>
+  </div>
+  <div class="hint" id="hint"></div>
+</div>
+<div id="stick"><div id="knob"></div></div>
+<!-- 紙模型火星穹頂（可剖開）與可駕駛的探測車。harness.js 是紙藝工具包的固定骨架；scene.js 是這個世界。 -->
+<script type="module" src="./scene.js"></script>
+</body>
+</html>

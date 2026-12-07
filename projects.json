@@ -25,5 +25,14 @@
     "tags": ["papercraft", "three.js"],
     "emoji": "⚓",
     "cover": "cover.jpg"
+  },
+  {
+    "slug": "mars-dome-rover",
+    "title": "火星穹頂・剖面探勘",
+    "description": "穹頂像立體書一樣剖開看見內部，按鈕讓探測車從著陸艙彈出，再開著它去四個地點採樣",
+    "date": "2026-12-07",
+    "tags": ["papercraft", "three.js", "game"],
+    "emoji": "🛰️",
+    "cover": "cover.jpg"
   }
 ]
