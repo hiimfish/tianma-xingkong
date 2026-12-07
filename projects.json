@@ -7,5 +7,14 @@
     "tags": ["papercraft", "three.js"],
     "emoji": "🪐",
     "cover": "cover.jpg"
+  },
+  {
+    "slug": "paper-rice-village",
+    "title": "紙旅人・秋日稻田村",
+    "description": "在紙做的秋日村莊散步，房子會從地面彈起，還能走到湖邊用路亞釣魚",
+    "date": "2026-12-07",
+    "tags": ["papercraft", "three.js", "game"],
+    "emoji": "🎣",
+    "cover": "cover.jpg"
   }
 ]
