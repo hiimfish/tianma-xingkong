@@ -28,16 +28,29 @@ import { createLife } from 'papercraft/lib/paper-life.js';
 import { createHarness, MOODS } from './harness.js';
 
 // ---- 1. palette (placeholder until the user's photo) ---------------------------------------------------------------
-const C = {
+// two looks: 'photo' (default: the muted moonlit look of the user's reference photo: deep navy shadows, slate-teal
+// water, dark teal foliage with pale leaves, vermilion lanterns and warm pink-gold lamp pools) and 'vivid' (?look=vivid,
+// the first version: saturated blue water, warm orange light)
+const LOOK = new URLSearchParams(location.search).get('look') === 'vivid' ? 'vivid' : 'photo';
+const C = LOOK === 'vivid' ? {
   water: '#3f8a98', waterD: '#2a6476', waterL: '#6aa9ac', mud: '#b9a27a', mudD: '#8f7a58', foam: '#e6e2cc',
   wood: '#9a6a42', woodD: '#6b4428', woodL: '#c08c5a', bamboo: '#c9a860',
   red: '#c8432e', redD: '#8f2a1e', amber: '#efb043', cream: '#efe2c6', creamD: '#d9c7a2',
   teal: '#2f8f8a', magenta: '#b8467a', indigo: '#3d4f8f', leaf: '#4f7a4a', leafL: '#7a9a56',
   tin: '#8d989c', tinD: '#66727a', ink: '#2a1a10', glow: '#ffc45a', skin: '#f0d2ae', hair: '#2e2018',
+} : {
+  water: '#56767e', waterD: '#3a5560', waterL: '#8fa6a4', mud: '#c9beac', mudD: '#9a8f80', foam: '#dfe2d6',
+  wood: '#7a5a4e', woodD: '#4e3632', woodL: '#977664', bamboo: '#b8a47a',
+  red: '#d0402a', redD: '#9a2a1e', amber: '#f0b450', cream: '#efe6d4', creamD: '#d8ccb6',
+  teal: '#2f6a6a', magenta: '#8a5aa8', indigo: '#3a4a7a', leaf: '#3f7470', leafL: '#d4dcc6',
+  tin: '#6e5a58', tinD: '#4a3836', ink: '#1e1418', glow: '#ffd27a', skin: '#ecd0b4', hair: '#2a1e1e',
 };
 const FONT = '"Noto Serif TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", serif';
 
-const NIGHT = { ...MOODS.night, post: { ...MOODS.night.post, haze: '#0f2c44', hazeStart: 18, hazeEnd: 62, hazeAmount: 0.85, greenDesat: 0.08, saturation: 1.1 } };
+const NIGHT = LOOK === 'vivid'
+  ? { ...MOODS.night, post: { ...MOODS.night.post, haze: '#0f2c44', hazeStart: 18, hazeEnd: 62, hazeAmount: 0.85, greenDesat: 0.08, saturation: 1.1 } }
+  : { ...MOODS.night, key: '#b8c6f0', ki: 1.3, fill: '#5a6aa8', fi: 0.55, sky: '#2a3a80', skyG: '#141a34', si: 0.7, leak: '#1a2466', glow: 1.6, lamp: 6.5,
+      post: { ...MOODS.night.post, exposure: 0.88, saturation: 1.0, haze: '#0a1636', hazeStart: 12, hazeEnd: 50, hazeAmount: 0.95, vignette: 0.22, vignetteColor: '#050a1e', shadowTint: '#0e1640', greenDesat: 0.05 } };
 const H = createHarness({
   ground: C.water, stock: '#f1eee6',
   view: { pitch: 48, dist: 64, target: [-1, 1.5, -8] },
@@ -278,7 +291,7 @@ const lanternPaint = (P) => {
   P.draw((g) => { g.strokeStyle = P2.rgba(C.redD, 0.8); g.lineWidth = 0.05; for (const k of [-0.33, 0, 0.33]) { g.beginPath(); g.ellipse(0, 4.4, Math.abs(k) * 1.4 + 0.05, 0.6, 0, 0, 7); g.stroke(); } });
   P.layer((g) => { g.fillStyle = '#2a1a10'; D.rect(g, -0.3, 4.95, 0.6, 0.16); D.rect(g, -0.3, 3.72, 0.6, 0.16); }, '#2a1a10');
   P.draw((g) => { g.fillStyle = C.amber; D.ell(g, 0, 3.32, 0.09, 0.1); });
-  P.glow((g) => { g.globalAlpha = 0.85; body(g); });
+  P.glow((g) => { g.globalAlpha = 0.45; body(g); });
   P.innerShade('#1a0e06', { alpha: 0.3, blurPx: 6 });
 };
 // a garland card: two poles and a sagging cord of lanterns (glowing)
@@ -296,7 +309,7 @@ const garland = (w) => {
     const lan = (g) => { for (const x of lx) D.ell(g, x, sag(x) - 0.58, 0.26, 0.32); };
     P.layer((g) => { lx.forEach((x, i) => { g.fillStyle = i % 3 === 1 ? C.amber : C.red; D.ell(g, x, sag(x) - 0.58, 0.26, 0.32); }); }, C.red);
     P.draw((g) => { g.fillStyle = '#2a1a10'; for (const x of lx) { D.rect(g, x - 0.18, sag(x) - 0.34, 0.36, 0.07); D.rect(g, x - 0.18, sag(x) - 0.88, 0.36, 0.07); } });
-    P.glow((g) => { g.globalAlpha = 0.9; lan(g); });
+    P.glow((g) => { g.globalAlpha = 0.5; lan(g); });
   };
   return [pts, paint];
 };
